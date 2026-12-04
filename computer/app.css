@@ -1,0 +1,71 @@
+@font-face{font-family:"Plex";src:url("../assets/fonts/IBMPlexSans.ttf") format("truetype");font-weight:100 700;font-stretch:85% 100%;font-display:swap}
+:root{--ink:#000;--paper:#fff;--dark:#555;--desk1:#2a7f86;--desk2:#1f6a71;--hi:#ffff55}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden;background-color:var(--desk1);background-image:repeating-conic-gradient(var(--desk2) 0 25%,var(--desk1) 0 50%);background-size:2px 2px;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit}
+
+/* power-on and startup */
+#power,#boot{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:var(--paper)}
+#power{background:#14171a;color:#d9d4c7}
+#power button{width:84px;height:84px;border-radius:50%;border:2px solid #d9d4c7;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#power button:hover,#power button:focus-visible{background:#d9d4c7;color:#14171a;outline:none}
+#power p{font-size:15px;letter-spacing:.18em;font-weight:300}
+#boot .mark{width:220px;height:220px}
+#boot .greet{font-size:22px;font-weight:300;letter-spacing:.04em;opacity:0;transition:opacity .5s}
+#boot .greet.on{opacity:1}
+#boot.out{opacity:0;transition:opacity .45s}
+#boot .skip{position:absolute;bottom:22px;font-size:12px;color:var(--dark);letter-spacing:.1em}
+
+/* menu bar */
+.menubar{position:fixed;top:0;left:0;right:0;height:30px;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:15px;z-index:1000}
+.menubar .m{padding:3px 10px;cursor:default;border:none;background:none;display:flex;align-items:center;gap:7px}
+.menubar .m.brand{font-weight:700}
+.menubar .m:hover,.menubar .m.open{background:var(--ink);color:var(--paper)}
+.menubar .m.open svg,.menubar .m:hover svg{filter:invert(1)}
+.menubar .right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.menubar .net{font-size:12px;color:var(--dark)}
+.menubar .snd{border:none;background:none;cursor:pointer;display:flex;padding:2px}
+.dropdown{position:fixed;top:30px;background:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);min-width:220px;padding:4px 0;z-index:1100;display:none}
+.dropdown.on{display:block}
+.dropdown button{display:block;width:100%;text-align:left;border:none;background:none;padding:6px 16px;font-size:15px;cursor:default}
+.dropdown button:hover,.dropdown button:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.dropdown hr{border:none;border-top:1px dotted var(--ink);margin:4px 0}
+
+/* desktop icons */
+#desk{position:fixed;inset:32px 0 0 0}
+.icon{position:absolute;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--paper);font-size:14px;cursor:default;touch-action:none}
+.icon .pic{width:56px;height:56px;display:flex;align-items:center;justify-content:center}
+.icon span{padding:1px 6px;background:var(--desk1)}
+.icon.sel span{background:var(--ink)}
+.icon.sel .pic{filter:drop-shadow(0 0 0 #000) brightness(.75)}
+
+/* windows */
+.win{position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:260px;display:flex;flex-direction:column}
+.title{height:34px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:9px;padding:0 10px;cursor:grab;flex:none;touch-action:none}
+.title .st{flex:1;min-width:12px;height:13px;background:repeating-linear-gradient(180deg,var(--ink) 0 1px,transparent 1px 3px)}
+.title b{flex:none;padding:0 4px;font-size:15px;font-weight:700;white-space:nowrap}
+.title i{flex:none;width:17px;height:17px;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer}
+.title i:hover{background:var(--ink)}
+.title .sp{flex:none;width:17px}
+.win.back .title .st{opacity:.25}
+.body{padding:22px 24px;overflow:auto;flex:1}
+.placeholder{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:18px 6px;color:var(--dark);font-size:15px}
+.about{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.about h2{font-size:22px}
+.about table{border-collapse:collapse;font-size:14px;margin-top:6px;text-align:left}
+.about td{padding:3px 0}
+.about td:first-child{color:var(--dark);padding-right:14px}
+
+/* dialogs */
+.dlg .body{display:flex;flex-direction:column;gap:16px;font-size:15px;max-width:380px}
+.dlg .btns{display:flex;gap:12px;justify-content:flex-end}
+.btn{border:2px solid var(--ink);border-radius:8px;padding:6px 18px;background:var(--paper);cursor:pointer;font-size:15px}
+.btn.default{box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--ink)}
+.btn:active{background:var(--ink);color:var(--paper)}
+
+@media (max-width:700px){
+ .menubar .hide-sm{display:none}
+ .win{left:8px!important;right:8px;width:auto!important;top:44px!important}
+}
+@media (prefers-reduced-motion:reduce){#boot .greet{transition:none}}
