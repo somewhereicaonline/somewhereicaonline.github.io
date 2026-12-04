@@ -8,48 +8,134 @@
 <meta property="og:title" content="Somewherica Online">
 <meta property="og:description" content="Founded December 3, 2026.">
 <meta property="og:url" content="https://somewhericaonline.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231d3a8a'/%3E%3Cpath d='M16 32c9-12 23-12 32 0' stroke='%23ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='44' r='6' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="icon" id="favicon" href="data:,">
 <style>
-:root{--blue:#1d3a8a;--sky:#3f7be0;--gold:#ffd23f;--cream:#fff8e6;--ink:#14213d}
+@font-face{font-family:"Pixelify";src:url("assets/fonts/PixelifySans.ttf") format("truetype");font-weight:400 700;font-display:swap}
+:root{--ink:#000;--paper:#fff;--grey:#c0c0c0;--dark:#555;--desk1:#2a7f86;--desk2:#1f6a71;--hi:#ffff55;--blue:#0000aa}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%}
-body{font-family:"Trebuchet MS","Avenir Next","Segoe UI",Verdana,sans-serif;color:var(--ink);background:linear-gradient(180deg,#0f2463 0%,#2e5fc9 55%,#7fb1ff 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;overflow-x:hidden}
-.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff6,transparent),radial-gradient(2px 2px at 70% 22%,#fff8,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff6,transparent),radial-gradient(1.5px 1.5px at 50% 40%,#fff5,transparent)}
-.window{position:relative;width:min(760px,100%);background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:10px 10px 0 rgba(20,33,61,.55);overflow:hidden}
-.bar{display:flex;align-items:center;justify-content:space-between;background:var(--blue);color:#fff;padding:10px 16px;font-weight:700;letter-spacing:.04em;font-size:15px}
-.dots span{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:8px;border:2px solid var(--ink)}
-.dots span:nth-child(1){background:var(--gold)}.dots span:nth-child(2){background:#7fd36b}.dots span:nth-child(3){background:#ff6b5b}
-.body{padding:48px 40px 40px;text-align:center}
-.logo{width:140px;height:140px;margin:0 auto 18px;display:block}
-h1{font-size:clamp(36px,7vw,64px);line-height:1;color:var(--blue);letter-spacing:-.01em}
-h1 em{font-style:normal;color:var(--sky)}
-.tag{margin:16px auto 0;font-size:19px;color:#3a4a6b}
-.founded{display:inline-block;margin-top:30px;background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:12px 26px;font-weight:700;font-size:20px;box-shadow:4px 4px 0 var(--ink)}
-.founded small{display:block;font-size:12px;letter-spacing:.2em;font-weight:700;margin-bottom:2px}
-.status{margin-top:34px;font-size:15px;color:#3a4a6b}
-.status b{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2fb45a;margin-right:8px;box-shadow:0 0 0 0 rgba(47,180,90,.6);animation:ping 1.8s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,180,90,.6)}80%,100%{box-shadow:0 0 0 12px rgba(47,180,90,0)}}
-footer{border-top:3px dashed #c9d3e6;padding:16px;font-size:13px;color:#56627d;text-align:center}
-@media (prefers-reduced-motion: reduce){.status b{animation:none}}
+html,body{height:100%}
+body{font-family:"Pixelify",ui-monospace,Menlo,monospace;color:var(--ink);overflow:hidden;
+ background-color:var(--desk1);
+ background-image:repeating-conic-gradient(var(--desk2) 0 25%,var(--desk1) 0 50%);background-size:4px 4px;
+ -webkit-font-smoothing:none;font-smooth:never;image-rendering:pixelated}
+.menubar{position:fixed;top:0;left:0;right:0;height:30px;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:22px;padding:0 14px;font-size:17px;z-index:1000;user-select:none}
+.menubar .brand{display:flex;align-items:center;gap:8px;font-weight:700}
+.menubar .right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.menubar span.m{cursor:default}
+.menubar span.m:hover{background:var(--ink);color:var(--paper)}
+.desk-icons{position:fixed;right:22px;top:56px;display:flex;flex-direction:column;gap:26px;z-index:1}
+.dicon{width:88px;text-align:center;font-size:15px;color:var(--paper);cursor:default;user-select:none}
+.dicon svg{display:block;margin:0 auto 6px}
+.dicon span{background:var(--desk1);padding:1px 4px}
+.dicon:hover span{background:var(--ink)}
+.win{position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:260px}
+.title{height:28px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;cursor:grab;user-select:none;
+ background:repeating-linear-gradient(180deg,var(--ink) 0 2px,var(--paper) 2px 4px);background-clip:content-box;padding:5px 4px}
+.title b{background:var(--paper);padding:0 10px;font-size:16px;position:relative;z-index:1}
+.title i{position:absolute;left:10px;top:6px;width:16px;height:16px;border:2px solid var(--ink);background:var(--paper);z-index:1}
+.title i:hover{background:var(--ink)}
+.title:active{cursor:grabbing}
+.content{padding:26px 30px}
+#main{width:min(560px,calc(100vw - 32px));text-align:center}
+#main h1{font-size:clamp(30px,5.4vw,50px);line-height:1.05;margin:14px 0 6px}
+#main .tag{font-size:19px;color:var(--dark)}
+.field{display:inline-block;margin-top:22px;border:2px solid var(--ink);padding:10px 18px;background:var(--hi);box-shadow:3px 3px 0 var(--ink);text-align:left}
+.field small{display:block;font-size:13px;letter-spacing:.12em}
+.field strong{font-size:24px}
+.status{margin-top:22px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.cursor{display:inline-block;width:10px;height:18px;background:var(--ink);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{display:inline-block;margin-top:22px;border:2px solid var(--ink);border-radius:8px;padding:7px 22px;font:inherit;font-size:17px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--ink);cursor:pointer}
+.btn:active{background:var(--ink);color:var(--paper)}
+#about{width:300px;font-size:15px}
+#about .content{padding:18px 20px}
+#about table{width:100%;border-collapse:collapse}
+#about td{padding:4px 0;vertical-align:top}
+#about td:first-child{color:var(--dark);padding-right:12px;white-space:nowrap}
+.bar{height:14px;border:2px solid var(--ink);margin-top:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,var(--paper) 2px 4px)}
+.bar i{display:block;height:100%;width:100%;background:var(--ink)}
+@media (max-width:760px){
+ body{overflow:auto}
+ .desk-icons{display:none}
+ .win{position:relative!important;left:auto!important;top:auto!important;margin:16px auto}
+ .stack{padding-top:46px}
+ .menubar .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cursor{animation:none}}
 </style>
 </head>
 <body>
-<div class="stars" aria-hidden="true"></div>
-<main class="window">
-<div class="bar"><span>somewhericaonline.com</span><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
-<div class="body">
-<svg class="logo" viewBox="0 0 140 140" role="img" aria-label="Somewherica Online logo">
-<circle cx="70" cy="70" r="64" fill="#1d3a8a" stroke="#14213d" stroke-width="5"/>
-<path d="M30 70c20-26 60-26 80 0" stroke="#7fb1ff" stroke-width="8" fill="none" stroke-linecap="round"/>
-<path d="M44 84c12-15 40-15 52 0" stroke="#ffd23f" stroke-width="9" fill="none" stroke-linecap="round"/>
-<circle cx="70" cy="100" r="11" fill="#ffd23f" stroke="#14213d" stroke-width="4"/>
-</svg>
-<h1>Somewherica <em>Online</em></h1>
-<p class="tag">You've found it.</p>
-<div class="founded"><small>FOUNDED</small>December 3, 2026</div>
-<p class="status"><b></b>Online since day one</p>
+<div class="menubar">
+ <span class="brand"><svg data-pix="logo" data-scale="1"></svg>Somewherica</span>
+ <span class="m hide-sm">File</span><span class="m hide-sm">Edit</span><span class="m hide-sm">View</span><span class="m">Online</span><span class="m hide-sm">Help</span>
+ <span class="right"><svg data-pix="wifi" data-scale="1" aria-label="Connected"></svg><span id="clock">Thu Dec 3 2026</span></span>
 </div>
-<footer>© 2026 Somewherica Online</footer>
-</main>
+
+<div class="desk-icons" aria-hidden="true">
+ <div class="dicon"><svg data-pix="disk" data-scale="3"></svg><span>System</span></div>
+ <div class="dicon"><svg data-pix="mail" data-scale="3"></svg><span>Mailbox</span></div>
+ <div class="dicon"><svg data-pix="globe" data-scale="3"></svg><span>Network</span></div>
+ <div class="dicon"><svg data-pix="trash" data-scale="3"></svg><span>Trash</span></div>
+</div>
+
+<div class="stack">
+<section class="win" id="main" style="left:calc(50% - 300px);top:96px">
+ <div class="title"><i title="Close"></i><b>Somewherica Online</b></div>
+ <div class="content">
+  <svg data-pix="logo" data-scale="7" role="img" aria-label="Somewherica Online logo"></svg>
+  <h1>Somewherica Online</h1>
+  <p class="tag">Welcome. You've found it.</p>
+  <div class="field"><small>FOUNDED</small><strong>December 3, 2026</strong></div>
+  <div class="status">Connected<span class="cursor"></span></div>
+  <button class="btn" type="button" onclick="document.getElementById('about').style.display='block';front(document.getElementById('about'))">About this Somewherica...</button>
+ </div>
+</section>
+
+<section class="win" id="about" style="left:calc(50% + 170px);top:300px">
+ <div class="title"><i title="Close" onclick="this.closest('.win').style.display='none'"></i><b>About</b></div>
+ <div class="content">
+  <table>
+   <tr><td>Name</td><td>Somewherica Online</td></tr>
+   <tr><td>Founded</td><td>December 3, 2026</td></tr>
+   <tr><td>Version</td><td>2026.12</td></tr>
+   <tr><td>Status</td><td>Online</td></tr>
+   <tr><td>Memory</td><td>Plenty<div class="bar"><i style="width:37%"></i></div></td></tr>
+  </table>
+ </div>
+</section>
+</div>
+
+<script>
+var MAPS={
+ logo:["................","....########....","..##........##..",".#...######...#.","#...#......#...#","...#..####..#...","..#..#....#..#..",".....#.##.#.....","......#..#......",".......##.......",".......##.......","................"],
+ wifi:["..........","..######..",".#......#.","#..####..#","..#....#..","....##....","....##....",".........."],
+ disk:["################","#..##########..#","#..##########..#","#..##......##..#","#..##########..#","#..............#","#..............#","#..##########..#","#..#........#..#","#..#........#..#","#..#........#..#","################"],
+ mail:["################","##............##","#.#..........#.#","#..#........#..#","#...#......#...#","#....#....#....#","#.....####.....#","#..............#","#..............#","################"],
+ globe:["....######....","..##..##..##..",".#...#..#...#.","#...#....#...#","##############","#...#....#...#","#...#....#...#","##############","#...#....#...#",".#...#..#...#.","..##..##..##..","....######...."],
+ trash:["....######....","##############","#............#",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..........#.","..##########.."]
+};
+document.querySelectorAll("svg[data-pix]").forEach(function(s){
+ var m=MAPS[s.getAttribute("data-pix")],k=+s.getAttribute("data-scale")||1,h=m.length,w=m[0].length,ns="http://www.w3.org/2000/svg";
+ var px=s.closest(".menubar")?2:k;
+ s.setAttribute("viewBox","0 0 "+w+" "+h);s.setAttribute("width",w*px);s.setAttribute("height",h*px);s.setAttribute("shape-rendering","crispEdges");
+ var col=s.closest(".dicon")?"#fff":"#000";
+ if(s.getAttribute("data-pix")==="logo"&&!s.closest(".menubar")){s.style.display="block";s.style.margin="0 auto";}
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(m[y][x]==="#"){var r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",1);r.setAttribute("height",1);r.setAttribute("fill",col);s.appendChild(r);}
+});
+(function(){var m=MAPS.logo,c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,32,32);g.fillStyle="#000";for(var y=0;y<m.length;y++)for(var x=0;x<16;x++)if(m[y][x]==="#")g.fillRect(x*2,(y+2)*2,2,2);document.getElementById("favicon").href=c.toDataURL();})();
+function tick(){var d=new Date(),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ var h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;var mi=("0"+d.getMinutes()).slice(-2);
+ document.getElementById("clock").textContent=days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" "+d.getFullYear()+"  "+h+":"+mi+" "+ap;}
+tick();setInterval(tick,10000);
+var z=10;function front(w){w.style.zIndex=++z;}
+document.querySelectorAll(".win").forEach(function(w){
+ w.addEventListener("mousedown",function(){front(w);});
+ var t=w.querySelector(".title"),sx,sy,ox,oy,drag=false;
+ t.addEventListener("pointerdown",function(e){if(e.target.tagName==="I"||innerWidth<=760)return;drag=true;front(w);sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;t.setPointerCapture(e.pointerId);});
+ t.addEventListener("pointermove",function(e){if(!drag)return;w.style.left=Math.max(0,ox+e.clientX-sx)+"px";w.style.top=Math.max(32,oy+e.clientY-sy)+"px";});
+ t.addEventListener("pointerup",function(){drag=false;});
+});
+document.querySelector("#main .title i").addEventListener("click",function(){var w=document.getElementById("main");w.style.display="none";setTimeout(function(){w.style.display="block";front(w);},900);});
+</script>
 </body>
 </html>
