@@ -28,11 +28,12 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 .dicon span{background:var(--desk1);padding:1px 4px}
 .dicon:hover span{background:var(--ink)}
 .win{position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:260px}
-.title{height:28px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative;cursor:grab;user-select:none;
- background:repeating-linear-gradient(180deg,var(--ink) 0 2px,var(--paper) 2px 4px);background-clip:content-box;padding:5px 4px}
-.title b{background:var(--paper);padding:0 10px;font-size:16px;position:relative;z-index:1}
-.title i{position:absolute;left:10px;top:6px;width:16px;height:16px;border:2px solid var(--ink);background:var(--paper);z-index:1}
+.title{height:34px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:9px;padding:0 10px;cursor:grab;user-select:none;background:var(--paper)}
+.title .st{flex:1;min-width:12px;height:13px;background:repeating-linear-gradient(180deg,var(--ink) 0 1px,transparent 1px 3px)}
+.title b{flex:none;padding:0 4px;font-size:15px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.title i{flex:none;width:17px;height:17px;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer}
 .title i:hover{background:var(--ink)}
+.title .sp{flex:none;width:17px}
 .title:active{cursor:grabbing}
 .content{padding:26px 30px}
 #main{width:min(560px,calc(100vw - 32px));text-align:center}
@@ -124,6 +125,9 @@ function tick(){var d=new Date(),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"
  var h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;var mi=("0"+d.getMinutes()).slice(-2);
  document.getElementById("clock").textContent=days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" "+d.getFullYear()+"  "+h+":"+mi+" "+ap;}
 tick();setInterval(tick,10000);
+document.querySelectorAll(".title").forEach(function(t){var b=t.querySelector("b");
+ function el(c){var e=document.createElement("span");e.className=c;e.setAttribute("aria-hidden","true");return e;}
+ t.insertBefore(el("st"),b);b.after(el("st"));t.appendChild(el("sp"));});
 var z=10;function front(w){w.style.zIndex=++z;}
 document.querySelectorAll(".win").forEach(function(w){
  w.addEventListener("mousedown",function(){front(w);});
