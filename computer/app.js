@@ -105,8 +105,8 @@ function makeWindow(id,title,bodyHTML,pos,cls){
   $(".title i",w).addEventListener("click",function(e){e.stopPropagation();closeWindow(id);});
   var t=$(".title",w),sx,sy,ox,oy,drag=false;
   t.addEventListener("pointerdown",function(e){if(e.target.tagName==="I"||innerWidth<=700)return;drag=true;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;t.setPointerCapture(e.pointerId);t.style.cursor="grabbing";});
-  t.addEventListener("pointermove",function(e){if(!drag)return;w.style.left=Math.min(innerWidth-60,Math.max(-200,ox+e.clientX-sx))+"px";w.style.top=Math.min(innerHeight-40,Math.max(32,oy+e.clientY-sy))+"px";});
-  t.addEventListener("pointerup",function(){if(!drag)return;drag=false;t.style.cursor="";saveLayout();});
+  t.addEventListener("pointermove",function(e){if(!drag)return;w.style.left=Math.min(innerWidth-60,Math.max(-200,ox+e.clientX-sx))+"px";w.style.top=Math.min(innerHeight-40,Math.max(32,oy+e.clientY-sy))+"px";if(PAPERS[id])Cabinet.hover(e.clientX,e.clientY);});
+  t.addEventListener("pointerup",function(e){if(!drag)return;drag=false;t.style.cursor="";if(PAPERS[id]&&Cabinet.hover(e.clientX,e.clientY)){Cabinet.hover(-1,-1);Cabinet.file(id);return;}saveLayout();});
   saveLayout();
   return w;
 }
@@ -150,7 +150,8 @@ function bindOpen(node,fn,single){
 function furnOpen(it){
   if(it.kind==="door")return goRoom(it.to);
   if(it.kind==="desk")return openDesk();
-  var msg={cabinet:["Filing cabinet","The filing cabinet's drawers arrive in the next build step.","cabinet"],fridge:["The Fridge","The fridge door opens in an upcoming build step.","fridge"],frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
+  if(it.kind==="cabinet")return Cabinet.open();
+  var msg={fridge:["The Fridge","The fridge door opens in an upcoming build step.","fridge"],frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
   if(!msg)return;click();var f=FURN[msg[2]];
   makeWindow("f-"+it.id,msg[0],'<div class="placeholder"><svg viewBox="'+f.vb+'" width="'+Math.round(f.w*.8)+'" height="'+Math.round(f.h*.8)+'" aria-hidden="true">'+f.svg+'</svg><div>'+msg[1]+'</div></div>',{x:Math.max(12,innerWidth/2-200),y:90,w:400});
 }
@@ -186,7 +187,7 @@ function goRoom(id){
 }
 function roomMenuItems(){
   var h='<button data-room="study">Study<kbd>Option 1</kbd></button><button data-room="kitchen">Kitchen<kbd>Option 2</kbd></button><button data-back="1"'+(prevRoom?"":" disabled")+'>Back<kbd>Option [</kbd></button><hr>';
-  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="clock"||it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else h+='<button data-furn="'+it.id+'">'+it.label+'</button>';});
+  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="clock"||it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});}});
   return h+'<button data-app="trash">Trash Pal</button>';
 }
 addEventListener("keydown",function(e){
@@ -405,6 +406,66 @@ var Notebook={
 Objects.onChange(function(){if(wins.notebook&&Notebook.body&&!Notebook.hold&&!Notebook.pending){Objects.live("page").then(function(l){var had=Notebook.pages.map(function(x){return x.id;}).sort().join(),now=l.map(function(x){return x.id;}).sort().join();if(had!==now)Notebook.load(false).then(function(){Notebook.main();});});}});
 addEventListener("pagehide",function(){Notebook.flush();});
 
+/* ---------- filing cabinet: drawers of papers, open on the desk, drag a paper in to file it ---------- */
+var DRAWERS=[
+ {id:"list",name:"Lists",empty:"No lists filed yet."},
+ {id:"page",name:"Notebook pages",short:"Pages",empty:"No notebook pages filed yet."},
+ {id:"sticker",name:"Stickers",empty:"No stickers yet. The Sticker Studio makes them."},
+ {id:"photo",name:"Photos",empty:"No photos filed yet."}
+];
+var PAPERS={list:function(){ListMaker.flush();},notebook:function(){Notebook.flush();}};
+function drawerSound(){var a=audio();if(!a||muted)return;var b=a.createBuffer(1,a.sampleRate*.22,a.sampleRate),d=b.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.sin(Math.PI*j/d.length)*.6;var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="lowpass";f.frequency.value=900;g.gain.value=.16;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();tone(110,.2,.12,.07,"triangle");}
+var Cabinet={
+  drawer:"list",
+  open:function(drawer){
+    if(curRoom!=="study")goRoom("study");
+    if(drawer)Cabinet.drawer=drawer;drawerSound();
+    var had=!!wins["f-cabinet"],w=makeWindow("f-cabinet","Filing cabinet","",had?null:{x:Math.max(12,Math.min(innerWidth-572,innerWidth*.06)),y:70,w:560});
+    if(!had){$(".body",w).classList.add("lm-body");$(".body",w).innerHTML='<div class="cab"><div class="cab-drawers" role="tablist" aria-label="Drawers"></div><div class="cab-main"><div class="cab-head"><b></b><span></span></div><div class="cab-list" role="list"></div><div class="cab-hint">Double-click a paper to open it on the desk. Drag a list or page window onto the cabinet to file it.</div></div></div>';}
+    Cabinet.render();
+  },
+  render:function(){
+    var w=wins["f-cabinet"];if(!w)return;
+    Objects.live().then(function(all){
+      var box=$(".cab-drawers",w);box.innerHTML="";
+      DRAWERS.forEach(function(d){
+        var n=all.filter(function(o){return o.type===d.id;}).length,b=el("button","cab-drawer"+(d.id===Cabinet.drawer?" out":""));
+        b.setAttribute("role","tab");b.setAttribute("aria-selected",d.id===Cabinet.drawer?"true":"false");b.dataset.drawer=d.id;
+        b.innerHTML='<span class="plate"></span><span class="handle"></span><span class="cnt"></span>';$(".plate",b).innerHTML='<span class="full"></span><span class="short"></span>';$(".plate .full",b).textContent=d.name;$(".plate .short",b).textContent=d.short||d.name;$(".cnt",b).textContent=n;
+        b.addEventListener("click",function(){if(Cabinet.drawer===d.id)return;Cabinet.drawer=d.id;drawerSound();Cabinet.render();});box.appendChild(b);
+      });
+      var d=DRAWERS.filter(function(x){return x.id===Cabinet.drawer;})[0],items=all.filter(function(o){return o.type===d.id;}).sort(function(a,b){return b.updated-a.updated;});
+      $(".cab-head b",w).textContent=d.name;$(".cab-head span",w).textContent=items.length?items.length+(items.length===1?" paper":" papers"):"";
+      var list=$(".cab-list",w);list.innerHTML="";
+      if(!items.length){list.innerHTML='<div class="cab-empty"></div>';$(".cab-empty",list).textContent=d.empty;return;}
+      items.forEach(function(o){
+        var r=el("div","cab-row");r.setAttribute("role","listitem");r.dataset.id=o.id;r.innerHTML='<span class="t"></span><span class="k"></span>';
+        $(".t",r).textContent=o.title||(o.type==="page"?"Untitled page":"Untitled");
+        var bits=[];if(o.type==="list"){var it=(o.data.items||[]).filter(function(i){return i.text.trim();});bits.push(it.filter(function(i){return i.done;}).length+" of "+it.length+" done");}
+        if(o.type==="page"){var wc=(o.data.text||"").trim().split(/\s+/).filter(Boolean).length;bits.push(wc+(wc===1?" word":" words"));}
+        bits.push("edited "+ago(o.updated));if(o.data&&o.data.pinned)bits.push("on the Fridge");
+        $(".k",r).textContent=bits.join(", ");
+        bindOpen(r,function(){Cabinet.take(o);});list.appendChild(r);
+      });
+    });
+  },
+  take:function(o){
+    if(curRoom!=="study")goRoom("study");click();
+    if(o.type==="list"){if(wins.list){openApp("list");ListMaker.select(o.id);}else{ListMaker.cur=o.id;openApp("list");}}
+    else if(o.type==="page"){if(wins.notebook){openApp("notebook");Notebook.select(o.id);}else{Notebook.cur=o.id;openApp("notebook");}}
+  },
+  hover:function(x,y){
+    var c=$('.furn[data-id="cabinet"]');if(!c)return false;var r=c.getBoundingClientRect(),on=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+    c.classList.toggle("drop",on);return on;
+  },
+  file:function(id){
+    if(PAPERS[id])PAPERS[id]();closeWindow(id);drawerSound();
+    var c=$('.furn[data-id="cabinet"]');if(c){c.classList.add("filed");setTimeout(function(){c.classList.remove("filed");},500);}
+    Cabinet.render();
+  }
+};
+Objects.onChange(function(){if(wins["f-cabinet"])Cabinet.render();});
+
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
 function saveLayout(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){
@@ -424,7 +485,7 @@ function menus(){
   mr.addEventListener("click",function(e){e.stopPropagation();var on=!dr.classList.contains("on");close();closeR();if(on){dr.innerHTML=roomMenuItems();var r=mr.getBoundingClientRect();dr.style.left=r.left+"px";dr.classList.add("on");mr.classList.add("open");}});
   document.addEventListener("click",closeR);
   dr.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;closeR();
-    if(b.dataset.room)goRoom(b.dataset.room);else if(b.dataset.back&&prevRoom)goRoom(prevRoom);else if(b.dataset.app)openApp(b.dataset.app);else if(b.dataset.furn){ROOMS[curRoom].items.forEach(function(it){if(it.id===b.dataset.furn)furnOpen(it);});}});
+    if(b.dataset.room)goRoom(b.dataset.room);else if(b.dataset.back&&prevRoom)goRoom(prevRoom);else if(b.dataset.app)openApp(b.dataset.app);else if(b.dataset.drawer)Cabinet.open(b.dataset.drawer);else if(b.dataset.furn){ROOMS[curRoom].items.forEach(function(it){if(it.id===b.dataset.furn)furnOpen(it);});}});
   $("#roomName").addEventListener("click",function(){goRoom(curRoom==="study"?"kitchen":"study");});
   $("#snd").addEventListener("click",function(){muted=!muted;setSetting("muted",muted);drawSound();if(window.SomewhereicaRadio)SomewhereicaRadio.setMuted(muted);if(!muted)click();});
   $("#radioMini").addEventListener("click",function(){if(window.SomewhereicaRadio)SomewhereicaRadio.pause();});

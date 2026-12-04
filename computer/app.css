@@ -162,3 +162,31 @@ body.r-kitchen .icon.furn span{background:var(--ink)}
 }
 @media (max-width:480px){#clock{display:none}}
 
+
+/* filing cabinet (R2) */
+.cab{display:flex;min-height:330px}
+.cab-drawers{width:190px;flex:none;border-right:2px solid var(--ink);padding:12px 12px 12px 10px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.cab-drawer{position:relative;height:66px;border:2px solid var(--ink);background:var(--paper);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;transition:transform .15s}
+.cab-drawer .plate{border:1.5px solid var(--ink);padding:0 8px;font-size:13px;background:var(--paper);white-space:nowrap}
+.cab-drawer .handle{width:34px;height:5px;background:var(--ink);border-radius:2px}
+.cab-drawer .cnt{position:absolute;right:6px;top:4px;font-size:11px;color:var(--dark)}
+.cab-drawer.out{transform:translateX(10px);box-shadow:-10px 0 0 -2px var(--ink)}
+.cab-drawer.out .plate{background:var(--hi);font-weight:700}
+.cab-drawer:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.cab-main{flex:1;min-width:0;padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.cab-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.cab-head b{font-size:20px}.cab-head span{font-size:13px;color:var(--dark)}
+.cab-list{display:flex;flex-direction:column;overflow:auto;max-height:300px}
+.cab-row{display:flex;flex-direction:column;padding:7px 6px;border-bottom:1px dotted var(--ink);cursor:default}
+.cab-row .t{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cab-row .k{font-size:12px;color:var(--dark)}
+.cab-row.sel{background:var(--ink);color:var(--paper)}.cab-row.sel .k{color:#ccc}
+.cab-row:focus-visible{outline:2px dashed var(--ink);outline-offset:-2px}
+.cab-empty{padding:26px 4px;color:var(--dark);font-size:14px}
+.cab-hint{margin-top:auto;padding-top:8px;font-size:12px;color:var(--dark)}
+.icon.furn.drop .pic{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 6px var(--hi)) drop-shadow(0 0 6px var(--hi))}
+.icon.furn.drop span{background:var(--hi);color:var(--ink)}
+.icon.furn.filed .pic{animation:filed .45s ease-out}@keyframes filed{30%{transform:translateY(4px) scaleY(.97)}}
+.dropdown button.sub{padding-left:34px;font-size:14px}
+@media (max-width:700px){.cab{flex-direction:column}.cab-drawers{width:auto;flex-direction:row;border-right:none;border-bottom:2px solid var(--ink);padding:8px;gap:6px}.cab-drawer{flex:1;height:54px;gap:5px}.cab-drawer .plate{font-size:10px;padding:0 3px}.cab-drawer.out{transform:translateY(4px);box-shadow:none}.cab-hint{display:none}}
+.cab-drawer .short{display:none}
+@media (max-width:700px){.cab-drawer .full{display:none}.cab-drawer .short{display:inline}.cab-drawer .plate{font-size:11px;padding:0 4px}.cab-drawer .cnt{right:4px;top:2px;font-size:10px}}
