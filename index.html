@@ -38,10 +38,28 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 .dicon svg{display:block;margin:0 auto 6px}
 .dicon span{background:var(--desk1);padding:1px 4px}
 .dicon:hover span{background:var(--ink)}
-#sysdisk{cursor:pointer}
+.dicon{cursor:pointer;position:relative}
+.dicon .flag{position:absolute;left:58px;top:-6px;width:16px;height:20px;border-left:2px solid var(--ink);}
+.dicon .flag::after{content:"";position:absolute;left:0;top:0;width:13px;height:9px;background:var(--hi);border:2px solid var(--ink);border-left:0}
+.pb{display:flex;min-height:300px;font-size:15px;text-align:left}
+.pb-list{width:210px;border-right:2px solid var(--ink);overflow:auto}
+.pb-row{display:block;width:100%;text-align:left;font:inherit;background:var(--paper);border:0;border-bottom:1px solid var(--ink);padding:8px 10px 8px 24px;cursor:pointer;position:relative}
+.pb-row small{display:block;color:var(--dark);font-size:13px}
+.pb-row.unread::before{content:"";position:absolute;left:8px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.pb-row.unread b{font-weight:700}.pb-row b{font-weight:400}
+.pb-row.on{background:var(--ink);color:var(--paper)}.pb-row.on small{color:var(--grey)}.pb-row.on.unread::before{background:var(--paper)}
+.pb-letter{flex:1;padding:16px 20px;overflow:auto;max-height:60vh}
+.pb-letter .hd{border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:12px;color:var(--dark);font-size:14px}
+.pb-letter .hd b{display:block;color:var(--ink);font-size:17px}
+.pb-letter .tx{white-space:pre-wrap;line-height:1.45}
+.pb-letter .act{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pb-letter .act .btn{margin-top:0;font-size:15px;padding:5px 14px}
+.pb-empty{color:var(--dark);padding-top:30px;text-align:center}
+#netwin table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+#netwin td{padding:5px 0;vertical-align:top}#netwin td:first-child{color:var(--dark);padding-right:14px;white-space:nowrap}
 .dicon.sel span{background:var(--ink);outline:2px solid var(--paper)}
 .dicon.sel svg{filter:invert(1)}
-.win{position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:260px}
+.win{scroll-margin-top:44px;position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:260px}
 .title{height:34px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:9px;padding:0 10px;cursor:grab;user-select:none;background:var(--paper)}
 .title .st{flex:1;min-width:12px;height:13px;background:repeating-linear-gradient(180deg,var(--ink) 0 1px,transparent 1px 3px)}
 .title b{flex:none;padding:0 4px;font-size:15px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
@@ -70,10 +88,14 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 .bar i{display:block;height:100%;width:100%;background:var(--ink)}
 @media (max-width:760px){
  body{overflow:auto}
- .desk-icons{display:none}
+ .desk-icons{position:static;flex-direction:row;justify-content:center;gap:6px;padding-top:44px;flex-wrap:wrap}
+ .dicon{width:80px;font-size:14px}
+ .stack{padding-top:0!important}
+ .pb{flex-direction:column}.pb-list{width:auto;border-right:0;border-bottom:2px solid var(--ink);max-height:200px}
  .win{position:relative!important;left:auto!important;top:auto!important;margin:16px auto}
  .stack{padding-top:46px}
  .menubar .hide-sm{display:none}
+ #clock{white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.cursor{animation:none}}
 </style>
@@ -86,10 +108,10 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 </div>
 
 <div class="desk-icons">
- <div class="dicon" id="sysdisk" role="link" tabindex="0" aria-label="System: open My Computer" title="Double-click to open My Computer"><svg data-pix="disk" data-size="52"></svg><span>System</span></div>
- <div class="dicon" aria-hidden="true"><svg data-pix="mail" data-size="52"></svg><span>Mailbox</span></div>
- <div class="dicon" aria-hidden="true"><svg data-pix="globe" data-size="52"></svg><span>Network</span></div>
- <div class="dicon" aria-hidden="true"><svg data-pix="trashpal" data-size="58"></svg><span>Trash Pal</span></div>
+ <div class="dicon" id="sysdisk" data-go="computer" aria-label="System: open My Computer" title="Double-click to open My Computer"><svg data-pix="disk" data-size="52"></svg><span>System</span></div>
+ <div class="dicon" id="mailbox" data-go="postbox" aria-label="Mailbox: open the postbox" title="Double-click to open the postbox"><svg data-pix="mail" data-size="52"></svg><b class="flag" hidden aria-hidden="true"></b><span>Mailbox</span></div>
+ <div class="dicon" id="network" data-go="network" aria-label="Network: show the connection" title="Double-click to show the connection"><svg data-pix="globe" data-size="52"></svg><span>Network</span></div>
+ <div class="dicon" id="homepal" data-go="computer" aria-label="Trash Pal: go inside to Trash Pal" title="Trash Pal lives inside. Double-click to go in."><svg data-pix="trashpal" data-size="58"></svg><span>Trash Pal</span></div>
 </div>
 
 <div class="stack">
@@ -138,26 +160,71 @@ document.querySelectorAll("svg[data-pix]").forEach(function(s){
 
 function tick(){var d=new Date(),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  var h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;var mi=("0"+d.getMinutes()).slice(-2);
- document.getElementById("clock").textContent=days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" "+d.getFullYear()+"  "+h+":"+mi+" "+ap;}
+ document.getElementById("clock").textContent=(innerWidth<=480?"":days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" "+d.getFullYear()+"  ")+h+":"+mi+" "+ap;}
 tick();setInterval(tick,10000);
 document.querySelectorAll(".title").forEach(function(t){var b=t.querySelector("b");
  function el(c){var e=document.createElement("span");e.className=c;e.setAttribute("aria-hidden","true");return e;}
  t.insertBefore(el("st"),b);b.after(el("st"));t.appendChild(el("sp"));});
 var z=10;function front(w){w.style.zIndex=++z;}
-document.querySelectorAll(".win").forEach(function(w){
+function bindWin(w){
  w.addEventListener("mousedown",function(){front(w);});
  var t=w.querySelector(".title"),sx,sy,ox,oy,drag=false;
  t.addEventListener("pointerdown",function(e){if(e.target.tagName==="I"||innerWidth<=760)return;drag=true;front(w);sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;t.setPointerCapture(e.pointerId);});
  t.addEventListener("pointermove",function(e){if(!drag)return;w.style.left=Math.max(0,ox+e.clientX-sx)+"px";w.style.top=Math.max(32,oy+e.clientY-sy)+"px";});
  t.addEventListener("pointerup",function(){drag=false;});
-});
+}
+document.querySelectorAll(".win").forEach(bindWin);
 document.querySelector("#main .title i").addEventListener("click",function(){var w=document.getElementById("main");w.style.display="none";setTimeout(function(){w.style.display="block";front(w);},900);});
-(function(){var d=document.getElementById("sysdisk"),go=function(){location.href="/computer/";};
- d.addEventListener("click",function(e){d.classList.add("sel");});
+function makeWin(id,title,html,left,top,width){
+ var w=document.getElementById(id);if(w){w.style.display="block";front(w);return w;}
+ w=document.createElement("section");w.className="win";w.id=id;
+ w.style.left=Math.max(8,Math.min(innerWidth-width-16,left))+"px";w.style.top=top+"px";w.style.width="min("+width+"px,calc(100vw - 32px))";
+ w.innerHTML='<div class="title"><i title="Close"></i><span class="st" aria-hidden="true"></span><b></b><span class="st" aria-hidden="true"></span><span class="sp" aria-hidden="true"></span></div><div class="content"></div>';
+ w.querySelector(".title b").textContent=title;w.querySelector(".content").innerHTML=html;
+ w.querySelector(".title i").addEventListener("click",function(e){e.stopPropagation();w.style.display="none";});
+ var st=document.querySelector(".stack");if(innerWidth<=760)st.insertBefore(w,st.firstChild);else st.appendChild(w);
+ bindWin(w);front(w);if(innerWidth<=760)w.scrollIntoView({block:"start"});return w;
+}
+var LETTERS=[
+ {id:"welcome",from:"Somewhereica",date:"December 3, 2026",subject:"Welcome to Somewhereica",text:"Hello, and welcome.\n\nThis is your postbox. It stands outside the house, the way a real one does. Letters from Somewhereica arrive here, and one day letters from friends will too.\n\nYour house is behind the System disk, or the Open My Computer button. Everything you make in there stays on this device.\n\nIf you'd like to keep this letter, take it inside. It goes in the Letters drawer of the filing cabinet in the Study.\n\nSomewhereica"},
+ {id:"new-2026-12-04",from:"Somewhereica",date:"December 4, 2026",subject:"New in your house",text:"A few things moved in today.\n\nThe Study and the Kitchen are rooms now. Walk between them through the doors, or press Option 1 and Option 2.\n\nThe filing cabinet in the Study keeps your lists, notebook pages, stickers, photos, recipes and letters in drawers.\n\nThe Fridge in the Kitchen holds notes, and anything you pin to it with a magnet.\n\nThe Sticker Studio on the desk makes small pixel stickers. Stick them on the walls, the wall frame or the Fridge.\n\nThe clock on the Study wall opens a desk clock with a kitchen timer, and the counter in the Kitchen keeps a recipe box.\n\nSomewhereica"}
+];
+var PB_KEY="somewhereica.postbox";
+function pbState(){try{var s=JSON.parse(localStorage.getItem(PB_KEY)||"{}");s.read=s.read||[];s.taken=s.taken||[];return s;}catch(e){return {read:[],taken:[]};}}
+function pbSave(s){try{localStorage.setItem(PB_KEY,JSON.stringify(s));}catch(e){}}
+function pbFlag(){var s=pbState(),n=LETTERS.filter(function(l){return s.read.indexOf(l.id)<0;}).length,f=document.querySelector("#mailbox .flag"),m=document.getElementById("mailbox");
+ f.hidden=!n;m.setAttribute("aria-label","Mailbox: open the postbox"+(n?", "+n+(n===1?" unread letter":" unread letters"):""));m.title=n?"The flag is up: "+n+(n===1?" unread letter":" unread letters")+". Double-click to open the postbox.":"Double-click to open the postbox";}
+function takeInside(l){return new Promise(function(res,rej){var r=indexedDB.open("somewhereica",1);
+ r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains("objects"))d.createObjectStore("objects",{keyPath:"id"});if(!d.objectStoreNames.contains("settings"))d.createObjectStore("settings");};
+ r.onerror=function(){rej(r.error);};
+ r.onsuccess=function(){var d=r.result,t=d.transaction("objects","readwrite"),now=Date.now();
+  t.objectStore("objects").put({id:"letter-"+l.id,type:"letter",title:l.subject,data:{from:l.from,date:l.date,text:l.text},created:now,updated:now,trashed:false});
+  t.oncomplete=function(){d.close();res();};t.onerror=function(){d.close();rej(t.error);};};});}
+var pbCur=null;
+function pbRender(){
+ var w=document.getElementById("postbox");if(!w)return;var s=pbState(),list=w.querySelector(".pb-list"),box=w.querySelector(".pb-letter");list.innerHTML="";
+ LETTERS.slice().reverse().forEach(function(l){var b=document.createElement("button");b.type="button";b.className="pb-row"+(s.read.indexOf(l.id)<0?" unread":"")+(pbCur===l.id?" on":"");
+  b.innerHTML="<b></b><small></small>";b.querySelector("b").textContent=l.subject;b.querySelector("small").textContent=l.from+", "+l.date;
+  b.addEventListener("click",function(){pbCur=l.id;var st=pbState();if(st.read.indexOf(l.id)<0){st.read.push(l.id);pbSave(st);}pbFlag();pbRender();});list.appendChild(b);});
+ var l=LETTERS.filter(function(x){return x.id===pbCur;})[0];
+ if(!l){box.innerHTML='<p class="pb-empty"></p>';box.firstChild.textContent=LETTERS.length+" letters in the postbox. Pick one to read it.";return;}
+ box.innerHTML='<div class="hd"><b></b><span></span></div><div class="tx"></div><div class="act"></div>';
+ box.querySelector(".hd b").textContent=l.subject;box.querySelector(".hd span").textContent="From "+l.from+", "+l.date;box.querySelector(".tx").textContent=l.text;
+ var act=box.querySelector(".act");
+ if(s.taken.indexOf(l.id)>=0){act.innerHTML='<span>Taken inside. It is in the Letters drawer.</span><a class="btn" href="/computer/" style="text-decoration:none;color:inherit">Go inside</a>';}
+ else{act.innerHTML='<button class="btn" type="button">Take it inside</button>';act.querySelector("button").addEventListener("click",function(){var bt=this;bt.disabled=true;takeInside(l).then(function(){var st=pbState();if(st.taken.indexOf(l.id)<0)st.taken.push(l.id);pbSave(st);pbRender();},function(){bt.disabled=false;bt.textContent="Could not carry it in. Try again";});});}
+}
+function openPostbox(){var w=makeWin("postbox","Postbox",'<div class="pb"><div class="pb-list" aria-label="Letters"></div><div class="pb-letter" aria-live="polite"></div></div>',innerWidth/2-330,110,620);w.querySelector(".content").style.padding="0";pbRender();}
+function openNetwork(){makeWin("netwin","Network",'<table><tr><td>Status</td><td>Online</td></tr><tr><td>Address</td><td>somewhereicaonline.com</td></tr><tr><td>Founded</td><td>December 3, 2026</td></tr><tr><td>Your things</td><td>Kept on this device, inside your house.</td></tr><tr><td>Friends</td><td>Not yet. When they arrive, their letters come to the postbox.</td></tr></table>',innerWidth/2-170,150,360);}
+var GO={computer:function(){location.href="/computer/";},postbox:openPostbox,network:openNetwork};
+document.querySelectorAll(".dicon[data-go]").forEach(function(d){var go=function(){d.classList.remove("sel");GO[d.dataset.go]();};
+ d.setAttribute("role","button");d.tabIndex=0;
+ d.addEventListener("click",function(){document.querySelectorAll(".dicon.sel").forEach(function(x){x.classList.remove("sel");});d.classList.add("sel");});
  d.addEventListener("dblclick",go);
  d.addEventListener("pointerup",function(e){if(e.pointerType==="touch")go();});
- d.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
- document.addEventListener("pointerdown",function(e){if(!d.contains(e.target))d.classList.remove("sel");});})();
+ d.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});});
+document.addEventListener("pointerdown",function(e){if(!e.target.closest||!e.target.closest(".dicon"))document.querySelectorAll(".dicon.sel").forEach(function(x){x.classList.remove("sel");});});
+pbFlag();
 </script>
 </body>
 </html>

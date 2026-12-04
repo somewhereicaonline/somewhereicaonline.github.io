@@ -152,6 +152,8 @@ function furnOpen(it){
   if(it.kind==="desk")return openDesk();
   if(it.kind==="cabinet")return Cabinet.open();
   if(it.kind==="fridge")return Fridge.open();
+  if(it.kind==="clock")return DeskClock.open();
+  if(it.kind==="counter"){click();return RecipeBox.open();}
   if(it.kind==="frame"){click();Studio.open();var ws=Studio.body&&$(".st-where",Studio.body);if(ws)ws.value="frame";return;}
   var msg={frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
   if(!msg)return;click();var f=FURN[msg[2]];
@@ -167,7 +169,7 @@ function furnEl(it){
   }
   var f=FURN[it.kind],n=el("div","icon furn z-"+it.zone);n.dataset.id=it.id;n.setAttribute("aria-label",(it.kind==="door"?"Walk ":"Open ")+it.label);n.setAttribute("style",it.pos);
   n.innerHTML='<div class="pic"><svg viewBox="'+f.vb+'" width="'+f.w+'" height="'+f.h+'" aria-hidden="true">'+f.svg+'</svg></div><span></span>';$("span",n).textContent=it.label;
-  if(it.kind!=="clock"&&it.kind!=="window")bindOpen(n,function(){furnOpen(it);},it.kind==="door");
+  if(it.kind!=="window")bindOpen(n,function(){furnOpen(it);},it.kind==="door");
   return n;
 }
 function drawRoom(){
@@ -189,7 +191,7 @@ function goRoom(id){
 }
 function roomMenuItems(){
   var h='<button data-room="study">Study<kbd>Option 1</kbd></button><button data-room="kitchen">Kitchen<kbd>Option 2</kbd></button><button data-back="1"'+(prevRoom?"":" disabled")+'>Back<kbd>Option [</kbd></button><hr>';
-  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="clock"||it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});if(it.kind==="fridge")h+='<button class="sub" data-note="1">New note on the Fridge</button>';}});
+  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});if(it.kind==="fridge")h+='<button class="sub" data-note="1">New note on the Fridge</button>';}});
   return h+'<button data-app="trash">Trash Pal</button>';
 }
 addEventListener("keydown",function(e){
@@ -227,7 +229,7 @@ var Objects={
 window.Somewhereica={objects:Objects};
 
 /* ---------- Trash Pal ---------- */
-var TYPE_NAMES={list:"List",page:"Notebook page",note:"Note",sticker:"Sticker",photo:"Photo"};
+var TYPE_NAMES={list:"List",page:"Notebook page",note:"Note",sticker:"Sticker",photo:"Photo",recipe:"Recipe",letter:"Letter"};
 function ago(t){var s=Math.round((Date.now()-t)/1000);if(s<60)return "just now";var m=Math.round(s/60);if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");var d=Math.round(h/24);return d+(d===1?" day ago":" days ago");}
 function crumple(){var a=audio();if(!a||muted)return;for(var i=0;i<6;i++){var t=a.currentTime+i*.035+Math.random()*.02,b=a.createBuffer(1,a.sampleRate*.05,a.sampleRate),d=b.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/(a.sampleRate*.008));var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=2500+Math.random()*2500;g.gain.value=.12;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}}
 function rummage(){var a=audio();if(!a||muted)return;for(var i=0;i<9;i++){tone(180+Math.random()*260,i*.06+Math.random()*.03,.05,.03,"square");}crumple();}
@@ -414,7 +416,9 @@ var DRAWERS=[
  {id:"list",name:"Lists",empty:"No lists filed yet."},
  {id:"page",name:"Notebook pages",short:"Pages",empty:"No notebook pages filed yet."},
  {id:"sticker",name:"Stickers",empty:"No stickers yet. The Sticker Studio makes them."},
- {id:"photo",name:"Photos",empty:"No photos filed yet."}
+ {id:"photo",name:"Photos",empty:"No photos filed yet."},
+ {id:"recipe",name:"Recipes",empty:"No recipes yet. The recipe box on the Kitchen counter keeps them."},
+ {id:"letter",name:"Letters",empty:"No letters yet. Take one inside from the postbox outside."}
 ];
 var PAPERS={list:function(){ListMaker.flush();},notebook:function(){Notebook.flush();}};
 function drawerSound(){var a=audio();if(!a||muted)return;var b=a.createBuffer(1,a.sampleRate*.22,a.sampleRate),d=b.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.sin(Math.PI*j/d.length)*.6;var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="lowpass";f.frequency.value=900;g.gain.value=.16;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();tone(110,.2,.12,.07,"triangle");}
@@ -447,14 +451,16 @@ var Cabinet={
         var bits=[];if(o.type==="list"){var it=(o.data.items||[]).filter(function(i){return i.text.trim();});bits.push(it.filter(function(i){return i.done;}).length+" of "+it.length+" done");}
         if(o.type==="page"){var wc=(o.data.text||"").trim().split(/\s+/).filter(Boolean).length;bits.push(wc+(wc===1?" word":" words"));}
         if(o.type==="sticker"){var sc=Stickers.count(o.id);bits.push(sc?"stuck in "+sc+(sc===1?" place":" places"):"in the album");var im=el("img","cab-thumb");im.alt="";im.src=stickerURL(o.data.px);r.insertBefore(im,r.firstChild);r.classList.add("has-thumb");}
-        bits.push("edited "+ago(o.updated));if(o.data&&o.data.pinned)bits.push("on the Fridge");
+        if(o.type==="recipe"){var ln=(o.data.text||"").split("\n").filter(function(x){return x.trim();}).length;bits.push(ln+(ln===1?" line":" lines"));}
+        if(o.type==="letter"){bits.push("from "+((o.data&&o.data.from)||"Somewhereica")+(o.data&&o.data.date?", "+o.data.date:""));}
+        else bits.push("edited "+ago(o.updated));if(o.data&&o.data.pinned)bits.push("on the Fridge");
         $(".k",r).textContent=bits.join(", ");
         bindOpen(r,function(){Cabinet.take(o);});list.appendChild(r);
       });
     });
   },
   take:function(o){
-    if(curRoom!=="study")goRoom("study");openPaper(o);
+    var room=o.type==="recipe"?"kitchen":"study";if(curRoom!==room)goRoom(room);openPaper(o);
   },
   file:function(id){
     if(PAPERS[id])PAPERS[id]();closeWindow(id);drawerSound();
@@ -474,6 +480,8 @@ function openPaper(o){
   if(o.type==="list"){if(wins.list){openApp("list");ListMaker.select(o.id);}else{ListMaker.cur=o.id;openApp("list");}}
   else if(o.type==="page"){if(wins.notebook){openApp("notebook");Notebook.select(o.id);}else{Notebook.cur=o.id;openApp("notebook");}}
   else if(o.type==="sticker")Studio.open(o.id);
+  else if(o.type==="recipe")RecipeBox.open(o.id);
+  else if(o.type==="letter")openLetter(o);
 }
 var Drops={
   hover:function(x,y){var hit=null;["cabinet","fridge"].forEach(function(k){var c=$('.furn[data-id="'+k+'"]');if(!c)return;var r=c.getBoundingClientRect(),on=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;c.classList.toggle("drop",on);if(on)hit=k;});return hit;}
@@ -720,6 +728,97 @@ Objects.onChange(function(){if(wins.studio&&Studio.body&&!Studio.hold&&!Studio.p
 addEventListener("pagehide",function(){Studio.flush();});
 addEventListener("keydown",function(e){if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=="z"||!wins.studio||wins.studio.classList.contains("back")||wins.studio.style.display==="none")return;var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA")return;e.preventDefault();Studio.action("undo");});
 
+/* ---------- G1: the desk clock with a kitchen timer ---------- */
+function bellSound(){[0,.35,.7].forEach(function(t){tone(1318.5,t,.5,.07,"sine");tone(1760,t+.02,.35,.03,"triangle");});}
+var DeskClock={
+  end:0,iv:null,
+  open:function(){
+    click();var had=!!wins["f-clock"],w=makeWindow("f-clock","Clock","",had?null:{x:Math.max(12,innerWidth/2-170),y:84,w:340});
+    if(!had){$(".body",w).innerHTML='<div class="dclock"><div class="dc-time" aria-live="off"></div><div class="dc-date"></div><div class="dc-timer"><div class="dc-head">Kitchen timer</div><div class="dc-left" aria-live="polite"></div><div class="dc-presets"></div><div class="dc-row"><label>Minutes <input class="dc-min" type="number" min="1" max="600" value="5"></label><button class="btn small dc-go">Start</button></div></div></div>';
+      var pr=$(".dc-presets",w);[1,3,5,10,25,60].forEach(function(m){var b=el("button","btn small");b.textContent=m+" min";b.addEventListener("click",function(){DeskClock.start(m);});pr.appendChild(b);});
+      $(".dc-go",w).addEventListener("click",function(){if(DeskClock.end)DeskClock.stop();else DeskClock.start(+$(".dc-min",w).value||5);});
+      $(".dc-min",w).addEventListener("keydown",function(e){if(e.key==="Enter")DeskClock.start(+e.target.value||5);});}
+    DeskClock.paint();
+  },
+  start:function(min){min=Math.max(1,Math.min(600,Math.round(min)));DeskClock.end=Date.now()+min*60000;setSetting("timer",{end:DeskClock.end});click();DeskClock.run();DeskClock.paint();},
+  stop:function(){DeskClock.end=0;setSetting("timer",{end:0});clearInterval(DeskClock.iv);DeskClock.iv=null;DeskClock.paint();},
+  run:function(){clearInterval(DeskClock.iv);DeskClock.iv=setInterval(function(){if(DeskClock.end&&Date.now()>=DeskClock.end)DeskClock.ring();else DeskClock.paint();},1000);},
+  ring:function(){DeskClock.end=0;setSetting("timer",{end:0});clearInterval(DeskClock.iv);DeskClock.iv=null;bellSound();
+    var c=$('.furn[data-id="clock"]');if(c){c.classList.remove("ring");void c.offsetWidth;c.classList.add("ring");setTimeout(function(){c.classList.remove("ring");},900);}
+    DeskClock.paint("Time's up.");},
+  load:function(){return getSetting("timer").then(function(t){if(t&&t.end>Date.now()){DeskClock.end=t.end;DeskClock.run();}else if(t&&t.end)setSetting("timer",{end:0});});},
+  paint:function(msg){
+    var w=wins["f-clock"];if(!w)return;var d=new Date(),h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;
+    $(".dc-time",w).textContent=h+":"+("0"+d.getMinutes()).slice(-2)+" "+ap;
+    $(".dc-date",w).textContent=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+", "+["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();
+    var left=$(".dc-left",w),go=$(".dc-go",w);
+    if(DeskClock.end){var s=Math.max(0,Math.ceil((DeskClock.end-Date.now())/1000)),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;left.textContent=(hh?hh+":"+("0"+mm).slice(-2):mm)+":"+("0"+ss).slice(-2)+" left";go.textContent="Stop";w.classList.add("timing");}
+    else{left.textContent=msg||"Not running.";go.textContent="Start";w.classList.remove("timing");}
+  }
+};
+setInterval(function(){if(wins["f-clock"]&&!DeskClock.end)DeskClock.paint();},30000);
+
+/* ---------- G1: the recipe box on the counter ---------- */
+var RecipeBox={
+  cur:null,cards:[],body:null,saveT:null,pending:null,hold:0,
+  open:function(id){
+    if(id)RecipeBox.cur=id;
+    var had=!!wins.recipes,w=makeWindow("recipes","Recipe box","",had?null:{x:Math.max(12,innerWidth/2-310),y:86,w:620});
+    if(had){if(id){RecipeBox.side();RecipeBox.main();}return;}
+    RecipeBox.body=$(".body",w);RecipeBox.body.classList.add("lm-body");
+    RecipeBox.body.innerHTML='<div class="lm nb rb"><aside class="lm-side"><button class="btn small rb-new">+ New card</button><div class="lm-lists"></div><select class="lm-pick" aria-label="Choose a recipe"></select></aside><section class="nb-main"></section></div>';
+    $(".rb-new",RecipeBox.body).addEventListener("click",RecipeBox.newCard);
+    $(".lm-pick",RecipeBox.body).addEventListener("change",function(e){RecipeBox.select(e.target.value);});
+    RecipeBox.load(true);
+  },
+  load:function(first){
+    return Objects.live("recipe").then(function(l){
+      RecipeBox.cards=l.sort(function(a,b){return (a.title||"").localeCompare(b.title||"")||a.created-b.created;});
+      if(!RecipeBox.cur||!RecipeBox.cards.some(function(x){return x.id===RecipeBox.cur;}))RecipeBox.cur=RecipeBox.cards[0]&&RecipeBox.cards[0].id;
+      RecipeBox.side();if(first||!$(".nb-title",RecipeBox.body))RecipeBox.main();
+    });
+  },
+  newCard:function(){
+    RecipeBox.flush();RecipeBox.hold++;click();
+    return Objects.create("recipe",{title:"",data:{text:""}}).then(function(o){RecipeBox.cur=o.id;return RecipeBox.load(false).then(function(){RecipeBox.main();var t=$(".nb-title",RecipeBox.body);if(t)t.focus();});}).then(function(){RecipeBox.hold--;},function(){RecipeBox.hold--;});
+  },
+  select:function(id){RecipeBox.flush();RecipeBox.cur=id;RecipeBox.side();RecipeBox.main();},
+  curObj:function(){return RecipeBox.cards.filter(function(x){return x.id===RecipeBox.cur;})[0];},
+  side:function(){
+    var box=$(".lm-lists",RecipeBox.body),pick=$(".lm-pick",RecipeBox.body);if(!box)return;box.innerHTML="";pick.innerHTML="";
+    RecipeBox.cards.forEach(function(o){
+      var b=el("button","lm-li"+(o.id===RecipeBox.cur?" cur":""));b.innerHTML='<span class="n"></span><span class="c"></span>';$(".n",b).textContent=o.title||"Untitled recipe";
+      b.addEventListener("click",function(){RecipeBox.select(o.id);});box.appendChild(b);
+      var op=el("option");op.value=o.id;op.textContent=o.title||"Untitled recipe";if(o.id===RecipeBox.cur)op.selected=true;pick.appendChild(op);
+    });
+  },
+  main:function(){
+    var m=$(".nb-main",RecipeBox.body),o=RecipeBox.curObj();if(!m)return;m.innerHTML="";
+    if(!o){m.innerHTML='<div class="placeholder"><svg viewBox="'+FURN.counter.vb+'" width="160" height="77" aria-hidden="true">'+FURN.counter.svg+'</svg><div>The box is empty. Press + New card to write down a recipe.</div></div>';return;}
+    m.innerHTML='<div class="nb-paper rb-card"><input class="nb-title" maxlength="80" placeholder="Recipe name" aria-label="Recipe name"><textarea class="nb-text" aria-label="Recipe" placeholder="What goes in, then how to make it..."></textarea></div><div class="lm-foot"><span class="nb-count"></span><span class="sp"></span><button class="btn small" data-a="trash">Throw out</button></div>';
+    var title=$(".nb-title",m),text=$(".nb-text",m);title.value=o.title;text.value=o.data.text||"";
+    title.addEventListener("input",function(){o.title=title.value;RecipeBox.save(true);RecipeBox.sideSoon();});
+    title.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();text.focus();}});
+    text.addEventListener("input",function(){o.data.text=text.value;RecipeBox.save(true);RecipeBox.count();});
+    $('[data-a="trash"]',m).addEventListener("click",function(){RecipeBox.flush();RecipeBox.hold++;Objects.trash(o.id).then(function(){RecipeBox.cur=null;return RecipeBox.load(false);}).then(function(){RecipeBox.main();RecipeBox.hold--;},function(){RecipeBox.hold--;});});
+    RecipeBox.count();
+  },
+  sideSoon:function(){clearTimeout(RecipeBox.sideT);RecipeBox.sideT=setTimeout(RecipeBox.side,300);},
+  count:function(){var o=RecipeBox.curObj();if(!o)return;var n=(o.data.text||"").split("\n").filter(function(x){return x.trim();}).length,c=$(".nb-count",RecipeBox.body);if(c)c.textContent=n+(n===1?" line":" lines");},
+  save:function(soft){var o=RecipeBox.curObj();if(!o)return;clearTimeout(RecipeBox.saveT);RecipeBox.pending=o;RecipeBox.saveT=setTimeout(RecipeBox.flush,soft?400:0);},
+  flush:function(){clearTimeout(RecipeBox.saveT);var o=RecipeBox.pending;RecipeBox.pending=null;if(!o)return;RecipeBox.hold++;Objects.put(o).then(function(){RecipeBox.hold--;},function(){RecipeBox.hold--;});}
+};
+Objects.onChange(function(){if(wins.recipes&&RecipeBox.body&&!RecipeBox.hold&&!RecipeBox.pending){Objects.live("recipe").then(function(l){var had=RecipeBox.cards.map(function(x){return x.id;}).sort().join(),now=l.map(function(x){return x.id;}).sort().join();if(had!==now)RecipeBox.load(false).then(function(){RecipeBox.main();});});}});
+addEventListener("pagehide",function(){RecipeBox.flush();});
+
+/* ---------- G1: letters carried in from the postbox ---------- */
+function openLetter(o){
+  var id="letter-view",had=!!wins[id],w=makeWindow(id,"Letter","",had?null:{x:Math.max(12,innerWidth/2-250),y:96,w:500});
+  var b=$(".body",w);b.innerHTML='<div class="letter"><div class="lt-hd"><b></b><span></span></div><div class="lt-tx"></div></div>';
+  $(".lt-hd b",b).textContent=o.title||"Letter";$(".lt-hd span",b).textContent="From "+((o.data&&o.data.from)||"Somewhereica")+(o.data&&o.data.date?", "+o.data.date:"");
+  $(".lt-tx",b).textContent=(o.data&&o.data.text)||"";
+}
+
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
 function saveLayout(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){
@@ -798,7 +897,7 @@ function main(){
     var layout=r[0]||{},visits=r[2]||0;muted=!!r[1];
     if(window.SomewhereicaRadio){getSetting("radio").then(function(rs){SomewhereicaRadio.restore(rs);});SomewhereicaRadio.setMuted(muted);SomewhereicaRadio.state.onSave=function(st){setSetting("radio",st);};SomewhereicaRadio.onChange(function(){var m=$("#radioMini");if(m)m.hidden=!SomewhereicaRadio.state.playing;});}
     menubar();drawSound();menus();
-    var room=el("div");room.id="room";document.body.appendChild(room);curRoom="study";drawRoom();Stickers.load();
+    var room=el("div");room.id="room";document.body.appendChild(room);curRoom="study";drawRoom();Stickers.load();DeskClock.load();
     setSetting("visits",visits+1);
     var gate=muted?Promise.resolve():powerOn();
     gate.then(function(){return startup(visits===0);}).then(function(){
