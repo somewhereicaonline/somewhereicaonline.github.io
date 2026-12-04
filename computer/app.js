@@ -119,7 +119,7 @@ var FURN={
  door:{vb:"0 0 64 108",w:80,h:136,svg:'<rect x="6" y="2" width="52" height="104" fill="#fff" stroke="#000" stroke-width="3"/><rect x="13" y="10" width="38" height="36" fill="none" stroke="#000" stroke-width="2"/><rect x="13" y="54" width="38" height="44" fill="none" stroke="#000" stroke-width="2"/><circle cx="48" cy="52" r="3.2" fill="#ffff55" stroke="#000" stroke-width="1.6"/>'},
  frame:{vb:"0 0 80 60",w:104,h:78,svg:'<rect x="6" y="6" width="68" height="52" fill="#fff" stroke="#000" stroke-width="3"/><rect x="13" y="13" width="54" height="38" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M40 1l-14 5M40 1l14 5" stroke="#000" stroke-width="1.5"/>'},
  clock:{vb:"0 0 60 60",w:70,h:70,svg:'<circle cx="30" cy="30" r="26" fill="#fff" stroke="#000" stroke-width="3"/><g class="ticks"></g><path class="hh" d="M30 30V17" stroke="#000" stroke-width="3.4" stroke-linecap="round"/><path class="mm" d="M30 30V10" stroke="#000" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.4" fill="#000"/>'},
- window:{vb:"0 0 100 80",w:150,h:120,svg:'<rect x="4" y="4" width="92" height="72" fill="#1b1f3b" stroke="#000" stroke-width="3"/><path d="M50 4v72M4 40h92" stroke="#fff" stroke-width="4"/><circle cx="76" cy="20" r="6" fill="#ffff55"/>'},
+ window:{vb:"0 0 100 80",w:150,h:120,svg:'<rect x="4" y="4" width="92" height="72" fill="#9fd3e6" stroke="#000" stroke-width="3"/><circle cx="78" cy="20" r="7" fill="#ffff55" stroke="#000" stroke-width="1.5"/><path d="M8 58h84" stroke="#000" stroke-width="1.5"/><path d="M12 58v-9l2-3 2 3v9M24 58v-9l2-3 2 3v9M36 58v-9l2-3 2 3v9M60 58v-9l2-3 2 3v9M72 58v-9l2-3 2 3v9M84 58v-9l2-3 2 3v9" fill="#fff" stroke="#000" stroke-width="1.2"/><rect x="6" y="58" width="88" height="16" fill="#8a5a2b"/><path d="M20 58c0-6 4-9 6-9M48 58v-10M48 50c-4-2-6-1-7 1M48 52c4-2 6-1 7 1" fill="none" stroke="#2f6b2f" stroke-width="2" stroke-linecap="round"/><circle cx="48" cy="46" r="3" fill="#d98fa6" stroke="#000" stroke-width="1"/><path d="M50 4v72M4 40h92" stroke="#fff" stroke-width="4"/>'},
  counter:{vb:"0 0 200 96",w:260,h:125,svg:'<rect x="2" y="20" width="196" height="8" fill="#fff" stroke="#000" stroke-width="3"/><rect x="8" y="28" width="184" height="66" fill="#fff" stroke="#000" stroke-width="3"/><path d="M69 28v66M131 28v66" stroke="#000" stroke-width="2"/><path d="M30 46h18M92 46h18M154 46h18" stroke="#000" stroke-width="3" stroke-linecap="round"/><rect x="140" y="4" width="34" height="16" rx="3" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M146 4c2-4 6-4 8 0M158 4c2-4 6-4 8 0" fill="none" stroke="#000" stroke-width="1.5"/>'}
 };
 FURN.clock.svg=FURN.clock.svg.replace('<g class="ticks"></g>',(function(){var s="";for(var a=0;a<360;a+=30)s+='<rect x="29" y="7" width="2" height="5" fill="#000" transform="rotate('+a+' 30 30)"/>';return s;})());
@@ -134,7 +134,10 @@ var ROOMS={
   {id:"window",kind:"window",label:"Window",zone:"wall",pos:"left:42%;top:12%"},
   {id:"door-study",kind:"door",label:"To the Study",zone:"floor",pos:"left:4%",to:"study"},
   {id:"fridge",kind:"fridge",label:"The Fridge",zone:"floor",pos:"left:22%"},
-  {id:"counter",kind:"counter",label:"Counter",zone:"floor",pos:"left:calc(50% - 130px)"}]}
+  {id:"counter",kind:"counter",label:"Counter",zone:"floor",pos:"left:calc(50% - 130px)"},
+  {id:"door-garden",kind:"door",label:"To the Garden",zone:"floor",pos:"right:4%",to:"garden"}]},
+ garden:{name:"Garden",items:[
+  {id:"door-back",kind:"door",label:"To the Kitchen",zone:"floor",pos:"left:4%",to:"kitchen"}]}
 };
 var ACCESSORIES=[["list","List maker"],["notebook","Notebook"],["studio","Sticker Studio"],["radio","Radio"]];
 var curRoom="study",prevRoom=null;
@@ -153,6 +156,7 @@ function furnOpen(it){
   if(it.kind==="cabinet")return Cabinet.open();
   if(it.kind==="fridge")return Fridge.open();
   if(it.kind==="clock")return DeskClock.open();
+  if(it.kind==="window")return lookOut();
   if(it.kind==="counter"){click();return RecipeBox.open();}
   if(it.kind==="frame"){click();Studio.open();var ws=Studio.body&&$(".st-where",Studio.body);if(ws)ws.value="frame";return;}
   var msg={frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
@@ -169,12 +173,12 @@ function furnEl(it){
   }
   var f=FURN[it.kind],n=el("div","icon furn z-"+it.zone);n.dataset.id=it.id;n.setAttribute("aria-label",(it.kind==="door"?"Walk ":"Open ")+it.label);n.setAttribute("style",it.pos);
   n.innerHTML='<div class="pic"><svg viewBox="'+f.vb+'" width="'+f.w+'" height="'+f.h+'" aria-hidden="true">'+f.svg+'</svg></div><span></span>';$("span",n).textContent=it.label;
-  if(it.kind!=="window")bindOpen(n,function(){furnOpen(it);},it.kind==="door");
+  bindOpen(n,function(){furnOpen(it);},it.kind==="door");
   return n;
 }
 function drawRoom(){
   var r=$("#room");r.innerHTML='<div class="base"></div><div class="floor"></div><div class="stickers"></div>';
-  document.body.classList.remove("r-study","r-kitchen");document.body.classList.add("r-"+curRoom);
+  document.body.classList.remove("r-study","r-kitchen","r-garden");document.body.classList.add("r-"+curRoom);
   ROOMS[curRoom].items.forEach(function(it){r.appendChild(furnEl(it));});
   var t=el("div","icon furn z-floor");t.dataset.id="trash";t.setAttribute("aria-label","Open Trash Pal");
   t.innerHTML='<div class="pic">'+iconSVG("trash",84)+'</div><span>Trash Pal</span>';bindOpen(t,function(){openApp("trash");});r.appendChild(t);
@@ -190,13 +194,13 @@ function goRoom(id){
   drawRoom();showRoomWindows();setSetting("room",curRoom);
 }
 function roomMenuItems(){
-  var h='<button data-room="study">Study<kbd>Option 1</kbd></button><button data-room="kitchen">Kitchen<kbd>Option 2</kbd></button><button data-back="1"'+(prevRoom?"":" disabled")+'>Back<kbd>Option [</kbd></button><hr>';
-  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});if(it.kind==="fridge")h+='<button class="sub" data-note="1">New note on the Fridge</button>';}});
+  var h='<button data-room="study">Study<kbd>Option 1</kbd></button><button data-room="kitchen">Kitchen<kbd>Option 2</kbd></button><button data-room="garden">Garden<kbd>Option 3</kbd></button><button data-back="1"'+(prevRoom?"":" disabled")+'>Back<kbd>Option [</kbd></button><hr>';
+  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});if(it.kind==="fridge")h+='<button class="sub" data-note="1">New note on the Fridge</button>';}});
   return h+'<button data-app="trash">Trash Pal</button>';
 }
 addEventListener("keydown",function(e){
   if(!e.altKey||e.metaKey||e.ctrlKey)return;var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA")return;
-  if(e.code==="Digit1"){e.preventDefault();goRoom("study");}else if(e.code==="Digit2"){e.preventDefault();goRoom("kitchen");}else if(e.code==="BracketLeft"&&prevRoom){e.preventDefault();goRoom(prevRoom);}
+  if(e.code==="Digit1"){e.preventDefault();goRoom("study");}else if(e.code==="Digit2"){e.preventDefault();goRoom("kitchen");}else if(e.code==="Digit3"){e.preventDefault();goRoom("garden");}else if(e.code==="BracketLeft"&&prevRoom){e.preventDefault();goRoom(prevRoom);}
 });
 
 function openApp(id){
@@ -585,7 +589,7 @@ function stickerURL(px){
   var u=c.toDataURL("image/png");urlCache[px]=u;return u;
 }
 function peelSound(){var a=audio();if(!a||muted)return;var b=a.createBuffer(1,a.sampleRate*.12,a.sampleRate),d=b.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*(1-j/d.length);var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="highpass";f.frequency.value=3000;g.gain.value=.08;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();tone(600,.1,.06,.05,"triangle");}
-var WHERE_NAMES={"wall-study":"Study wall","wall-kitchen":"Kitchen wall",frame:"Wall frame",fridge:"Fridge door"};
+var WHERE_NAMES={"wall-study":"Study wall","wall-kitchen":"Kitchen wall","wall-garden":"Garden fence",frame:"Wall frame",fridge:"Fridge door"};
 var Stickers={
   places:[],objs:{},
   load:function(){return getSetting("stickers").then(function(v){Stickers.places=(v&&v.list)||[];return Stickers.refresh();});},
@@ -819,6 +823,19 @@ function openLetter(o){
   $(".lt-tx",b).textContent=(o.data&&o.data.text)||"";
 }
 
+/* ---------- G2: look out the Kitchen window, step into the Garden ---------- */
+function birdSound(){[0,.13,.34].forEach(function(t,i){var a=audio();if(!a||muted)return;var o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type="sine";o.frequency.setValueAtTime(2600+i*300,s);o.frequency.exponentialRampToValueAtTime(3600+i*200,s+.07);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.035,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.1);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+.12);});}
+var looking=false;
+function lookOut(){
+  if(looking)return;var win=$('.furn[data-id="window"] .pic');
+  if(!win||matchMedia("(prefers-reduced-motion: reduce)").matches){birdSound();goRoom("garden");return;}
+  looking=true;birdSound();var r=win.getBoundingClientRect(),f=FURN.window;
+  var o=el("div","lookout");o.setAttribute("aria-hidden","true");o.innerHTML='<svg viewBox="8 8 84 64" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">'+f.svg.replace(/<path d="M50 4v72M4 40h92"[^>]*\/>/,"")+'</svg>';
+  o.style.left=r.left+"px";o.style.top=r.top+"px";o.style.width=r.width+"px";o.style.height=r.height+"px";document.body.appendChild(o);
+  void o.offsetWidth;o.classList.add("grow");o.style.left="0px";o.style.top="32px";o.style.width=innerWidth+"px";o.style.height=(innerHeight-32)+"px";
+  setTimeout(function(){goRoom("garden");o.classList.add("out");setTimeout(function(){o.remove();looking=false;},420);},650);
+}
+
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
 function saveLayout(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){
@@ -839,7 +856,7 @@ function menus(){
   document.addEventListener("click",closeR);
   dr.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;closeR();
     if(b.dataset.room)goRoom(b.dataset.room);else if(b.dataset.back&&prevRoom)goRoom(prevRoom);else if(b.dataset.app)openApp(b.dataset.app);else if(b.dataset.drawer)Cabinet.open(b.dataset.drawer);else if(b.dataset.note)Fridge.newNote();else if(b.dataset.furn){ROOMS[curRoom].items.forEach(function(it){if(it.id===b.dataset.furn)furnOpen(it);});}});
-  $("#roomName").addEventListener("click",function(){goRoom(curRoom==="study"?"kitchen":"study");});
+  $("#roomName").addEventListener("click",function(){var k=Object.keys(ROOMS);goRoom(k[(k.indexOf(curRoom)+1)%k.length]);});
   $("#snd").addEventListener("click",function(){muted=!muted;setSetting("muted",muted);drawSound();if(window.SomewhereicaRadio)SomewhereicaRadio.setMuted(muted);if(!muted)click();});
   $("#radioMini").addEventListener("click",function(){if(window.SomewhereicaRadio)SomewhereicaRadio.pause();});
 }
@@ -879,7 +896,7 @@ function dialog(msg,buttons){
 function menubar(){
   var mb=el("div","menubar");
   mb.innerHTML='<button class="m brand" id="m-egg" aria-haspopup="true">'+markSVG(MARK_SMALL,24)+'Somewhereica</button><button class="m" id="m-room" aria-haspopup="true">Room</button><span class="m hide-sm">Edit</span><span class="m hide-sm">View</span>'+
-   '<span class="right"><button class="snd" id="radioMini" hidden aria-label="Radio playing. Stop the radio"><svg viewBox="0 0 48 48" width="22" height="22" class="mini-cass">'+ICONS.radio+'</svg></button><span class="net" id="net"></span><button class="roomname" id="roomName" aria-label="Walk to the other room"></button><button class="snd" id="snd"></button><span id="clock"></span></span>';
+   '<span class="right"><button class="snd" id="radioMini" hidden aria-label="Radio playing. Stop the radio"><svg viewBox="0 0 48 48" width="22" height="22" class="mini-cass">'+ICONS.radio+'</svg></button><span class="net" id="net"></span><button class="roomname" id="roomName" aria-label="Walk to the next room"></button><button class="snd" id="snd"></button><span id="clock"></span></span>';
   document.body.appendChild(mb);
   var dd=el("div","dropdown");dd.id="dd-egg";
   dd.innerHTML='<button data-act="about">About Somewhereica...</button><hr><button data-act="save">Save a copy...</button><button data-act="open">Open a copy...</button><hr><button data-act="restart">Restart</button>';

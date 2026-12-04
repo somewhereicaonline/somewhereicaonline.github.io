@@ -263,3 +263,18 @@ body.r-kitchen .icon.furn span{background:var(--ink)}
 .lt-hd b{display:block;color:#000;font-size:18px}
 .lt-tx{white-space:pre-wrap;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.icon.furn.ring .pic{animation:none}}
+body.r-garden{background-color:#9fd3e6;background-image:repeating-conic-gradient(#93c8dc 0 25%,#9fd3e6 0 50%)}
+body.r-garden #room .floor{background-color:#8a5a2b;background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(0,0,0,.22) 22px 24px),repeating-conic-gradient(#7a4e24 0 25%,#8a5a2b 0 50%);background-size:auto,4px 4px}
+body.r-garden #room .base{height:74px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='74'%3E%3Crect x='0' y='22' width='28' height='7' fill='%23fff' stroke='%23000' stroke-width='2'/%3E%3Crect x='0' y='52' width='28' height='7' fill='%23fff' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M7 74V14l7-10 7 10v60z' fill='%23fff' stroke='%23000' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x left bottom;border-top:none}
+body.r-garden .icon.furn span{background:var(--ink)}
+body.r-garden .icon.furn.z-floor{bottom:calc(30% - 30px)}
+.lookout{position:fixed;z-index:9000;border:3px solid #000;background:#9fd3e6;overflow:hidden;transition:left .6s cubic-bezier(.5,0,.2,1),top .6s cubic-bezier(.5,0,.2,1),width .6s cubic-bezier(.5,0,.2,1),height .6s cubic-bezier(.5,0,.2,1),opacity .4s}
+.lookout.out{opacity:0}
+.icon.furn[data-id="window"]{cursor:pointer}
+@media (max-width:700px){
+ .icon.furn[data-id="counter"]{right:calc(1% + 50px)!important}
+ .icon.furn[data-id="door-garden"]{right:1%!important}
+ .icon.furn[data-id="door-back"]{left:1%!important}
+ body.r-garden #room .base{height:50px;background-size:20px 50px}
+}
+.lookout svg *{vector-effect:non-scaling-stroke}.lookout svg [stroke]{stroke-width:4px}
