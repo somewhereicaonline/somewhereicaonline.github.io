@@ -190,3 +190,28 @@ body.r-kitchen .icon.furn span{background:var(--ink)}
 @media (max-width:700px){.cab{flex-direction:column}.cab-drawers{width:auto;flex-direction:row;border-right:none;border-bottom:2px solid var(--ink);padding:8px;gap:6px}.cab-drawer{flex:1;height:54px;gap:5px}.cab-drawer .plate{font-size:10px;padding:0 3px}.cab-drawer.out{transform:translateY(4px);box-shadow:none}.cab-hint{display:none}}
 .cab-drawer .short{display:none}
 @media (max-width:700px){.cab-drawer .full{display:none}.cab-drawer .short{display:inline}.cab-drawer .plate{font-size:11px;padding:0 4px}.cab-drawer .cnt{right:4px;top:2px;font-size:10px}}
+
+/* the Fridge (R3) */
+.fr-body{padding:0}
+.fdoor{position:relative;height:500px;margin:14px;border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
+.fhandle{position:absolute;left:12px;top:34px;width:8px;height:170px;border-radius:4px;background:var(--ink)}
+.fcards{position:absolute;top:14px;right:10px;bottom:44px;left:34px}
+.fnew{position:absolute;right:12px;bottom:10px;z-index:3000}
+.fempty{position:absolute;left:44px;right:24px;top:44%;text-align:center;color:var(--dark);font-size:14px;pointer-events:none}
+.fcard{position:absolute;width:31%;min-width:118px;max-width:172px;background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:16px 10px 10px;transform:rotate(var(--rot,0deg));font-size:12px;cursor:grab;touch-action:none;transition:transform .12s}
+.fcard.dragging{cursor:grabbing;transform:rotate(0deg) scale(1.04);box-shadow:6px 6px 0 var(--ink);transition:none}
+.fcard:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
+.fcard .mag{position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid var(--ink);box-shadow:1px 2px 0 var(--ink)}
+.fcard .fx{position:absolute;right:3px;top:1px;border:none;background:none;font-size:17px;line-height:1;cursor:pointer;opacity:0;padding:0 2px}
+.fcard:hover .fx,.fcard .fx:focus{opacity:1}
+.fcard b{display:block;font-size:13px;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcard ul{list-style:none}
+.fcard li{position:relative;padding:1px 0 1px 15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard li::before{content:"";position:absolute;left:0;top:4px;width:8px;height:8px;border:1.5px solid var(--ink)}
+.fcard li.done{color:var(--dark);text-decoration:line-through}.fcard li.done::before{background:var(--ink)}
+.fcard .more{color:var(--dark);margin-top:3px}
+.fcard.t-page{background-color:#fff;background-image:linear-gradient(rgba(58,74,138,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(58,74,138,.15) 1px,transparent 1px);background-size:12px 12px}
+.fcard p{line-height:1.4;max-height:7em;overflow:hidden}
+.fcard.t-note{background:var(--hi)}
+.fnote{display:block;width:100%;height:96px;border:none;background:transparent;resize:none;font:13px/1.35 "Plex",sans-serif;outline:none;color:var(--ink)}
+@media (max-width:700px){.fdoor{height:62vh;margin:8px}.fcards{left:26px}.fhandle{left:8px;width:6px}.fcard{min-width:100px;font-size:11px;padding:14px 7px 7px}.fcard .fx{opacity:1}.fnote{height:80px;font-size:12px}}

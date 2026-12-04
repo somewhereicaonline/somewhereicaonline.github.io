@@ -105,8 +105,8 @@ function makeWindow(id,title,bodyHTML,pos,cls){
   $(".title i",w).addEventListener("click",function(e){e.stopPropagation();closeWindow(id);});
   var t=$(".title",w),sx,sy,ox,oy,drag=false;
   t.addEventListener("pointerdown",function(e){if(e.target.tagName==="I"||innerWidth<=700)return;drag=true;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;t.setPointerCapture(e.pointerId);t.style.cursor="grabbing";});
-  t.addEventListener("pointermove",function(e){if(!drag)return;w.style.left=Math.min(innerWidth-60,Math.max(-200,ox+e.clientX-sx))+"px";w.style.top=Math.min(innerHeight-40,Math.max(32,oy+e.clientY-sy))+"px";if(PAPERS[id])Cabinet.hover(e.clientX,e.clientY);});
-  t.addEventListener("pointerup",function(e){if(!drag)return;drag=false;t.style.cursor="";if(PAPERS[id]&&Cabinet.hover(e.clientX,e.clientY)){Cabinet.hover(-1,-1);Cabinet.file(id);return;}saveLayout();});
+  t.addEventListener("pointermove",function(e){if(!drag)return;w.style.left=Math.min(innerWidth-60,Math.max(-200,ox+e.clientX-sx))+"px";w.style.top=Math.min(innerHeight-40,Math.max(32,oy+e.clientY-sy))+"px";if(PAPERS[id])Drops.hover(e.clientX,e.clientY);});
+  t.addEventListener("pointerup",function(e){if(!drag)return;drag=false;t.style.cursor="";var dt=PAPERS[id]?Drops.hover(e.clientX,e.clientY):null;if(dt){Drops.hover(-1,-1);if(dt==="cabinet"){Cabinet.file(id);return;}if(dt==="fridge"){Fridge.pinFrom(id);w.style.transition="left .25s,top .25s";w.style.left=ox+"px";w.style.top=oy+"px";setTimeout(function(){w.style.transition="";},300);}}saveLayout();});
   saveLayout();
   return w;
 }
@@ -151,7 +151,8 @@ function furnOpen(it){
   if(it.kind==="door")return goRoom(it.to);
   if(it.kind==="desk")return openDesk();
   if(it.kind==="cabinet")return Cabinet.open();
-  var msg={fridge:["The Fridge","The fridge door opens in an upcoming build step.","fridge"],frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
+  if(it.kind==="fridge")return Fridge.open();
+  var msg={frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
   if(!msg)return;click();var f=FURN[msg[2]];
   makeWindow("f-"+it.id,msg[0],'<div class="placeholder"><svg viewBox="'+f.vb+'" width="'+Math.round(f.w*.8)+'" height="'+Math.round(f.h*.8)+'" aria-hidden="true">'+f.svg+'</svg><div>'+msg[1]+'</div></div>',{x:Math.max(12,innerWidth/2-200),y:90,w:400});
 }
@@ -187,7 +188,7 @@ function goRoom(id){
 }
 function roomMenuItems(){
   var h='<button data-room="study">Study<kbd>Option 1</kbd></button><button data-room="kitchen">Kitchen<kbd>Option 2</kbd></button><button data-back="1"'+(prevRoom?"":" disabled")+'>Back<kbd>Option [</kbd></button><hr>';
-  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="clock"||it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});}});
+  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="clock"||it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else{h+='<button data-furn="'+it.id+'">'+it.label+'</button>';if(it.kind==="cabinet")DRAWERS.forEach(function(d){h+='<button class="sub" data-drawer="'+d.id+'">'+d.name+'</button>';});if(it.kind==="fridge")h+='<button class="sub" data-note="1">New note on the Fridge</button>';}});
   return h+'<button data-app="trash">Trash Pal</button>';
 }
 addEventListener("keydown",function(e){
@@ -450,13 +451,7 @@ var Cabinet={
     });
   },
   take:function(o){
-    if(curRoom!=="study")goRoom("study");click();
-    if(o.type==="list"){if(wins.list){openApp("list");ListMaker.select(o.id);}else{ListMaker.cur=o.id;openApp("list");}}
-    else if(o.type==="page"){if(wins.notebook){openApp("notebook");Notebook.select(o.id);}else{Notebook.cur=o.id;openApp("notebook");}}
-  },
-  hover:function(x,y){
-    var c=$('.furn[data-id="cabinet"]');if(!c)return false;var r=c.getBoundingClientRect(),on=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
-    c.classList.toggle("drop",on);return on;
+    if(curRoom!=="study")goRoom("study");openPaper(o);
   },
   file:function(id){
     if(PAPERS[id])PAPERS[id]();closeWindow(id);drawerSound();
@@ -465,6 +460,106 @@ var Cabinet={
   }
 };
 Objects.onChange(function(){if(wins["f-cabinet"])Cabinet.render();});
+
+/* ---------- the Fridge: a glance board, pinned papers and notes held on with magnets ---------- */
+var MAGNETS=["#c2603d","#2a7f86","#ffff55","#3a4a8a","#b7c96a","#d98fa6"];
+function hashN(s,n){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%n;}
+function magnetSound(){tone(1900,0,.025,.07,"square");tone(420,.012,.09,.06,"triangle");}
+function fridgeDoorSound(){tone(220,0,.12,.05,"sine");tone(165,.05,.18,.04,"sine");}
+function openPaper(o){
+  click();
+  if(o.type==="list"){if(wins.list){openApp("list");ListMaker.select(o.id);}else{ListMaker.cur=o.id;openApp("list");}}
+  else if(o.type==="page"){if(wins.notebook){openApp("notebook");Notebook.select(o.id);}else{Notebook.cur=o.id;openApp("notebook");}}
+}
+var Drops={
+  hover:function(x,y){var hit=null;["cabinet","fridge"].forEach(function(k){var c=$('.furn[data-id="'+k+'"]');if(!c)return;var r=c.getBoundingClientRect(),on=x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;c.classList.toggle("drop",on);if(on)hit=k;});return hit;}
+};
+var Fridge={
+  pos:{},hold:0,loaded:false,
+  open:function(){
+    if(curRoom!=="kitchen")goRoom("kitchen");
+    var had=!!wins["f-fridge"],w=makeWindow("f-fridge","The Fridge","",had?null:{x:Math.max(12,innerWidth/2-290),y:50,w:580});
+    if(!had){fridgeDoorSound();var b=$(".body",w);b.classList.add("fr-body");b.innerHTML='<div class="fdoor"><div class="fhandle"></div><div class="fcards"></div><div class="fempty"></div><button class="btn small fnew">+ Note</button></div>';$(".fnew",w).addEventListener("click",function(){Fridge.newNote();});}
+    var p=Fridge.loaded?Promise.resolve(Fridge.pos):getSetting("fridge");
+    return p.then(function(v){Fridge.pos=v||{};Fridge.loaded=true;return Fridge.render();});
+  },
+  items:function(){return Objects.live().then(function(l){return l.filter(function(o){return o.type==="note"||((o.type==="list"||o.type==="page")&&o.data&&o.data.pinned);});});},
+  maxZ:function(){var m=1;Object.keys(Fridge.pos).forEach(function(k){m=Math.max(m,Fridge.pos[k].z||1);});return m;},
+  freeSpot:function(n){var x=4+(n%3)*32,y=6+Math.floor(n/3)%3*31;return {x:x,y:y,z:Fridge.maxZ()+1};},
+  render:function(){
+    var w=wins["f-fridge"];if(!w)return Promise.resolve();var box=$(".fcards",w);
+    return Fridge.items().then(function(items){
+      var keep={};items.forEach(function(o){keep[o.id]=1;});
+      box.querySelectorAll(".fcard").forEach(function(c){if(!keep[c.dataset.id])c.remove();});
+      items.sort(function(a,b){return a.created-b.created;}).forEach(function(o,i){
+        var c=box.querySelector('.fcard[data-id="'+o.id+'"]');if(!c){c=Fridge.card(o);box.appendChild(c);}
+        Fridge.fill(c,o);
+        if(!Fridge.pos[o.id]){Fridge.pos[o.id]=Fridge.freeSpot(i);setSetting("fridge",Fridge.pos);}
+        var p=Fridge.pos[o.id];c.style.left=p.x+"%";c.style.top=p.y+"%";c.style.zIndex=p.z||1;
+      });
+      $(".fempty",w).textContent=items.length?"":"Nothing on the fridge yet. Pin a list or a page, or add a note.";
+    });
+  },
+  card:function(o){
+    var c=el("div","fcard t-"+o.type);c.dataset.id=o.id;c.style.setProperty("--rot",(hashN(o.id,7)-3)+"deg");
+    c.innerHTML='<i class="mag"></i><button class="fx"></button><div class="fc"></div>';$(".mag",c).style.background=MAGNETS[hashN(o.id+"m",MAGNETS.length)];
+    var fx=$(".fx",c);fx.innerHTML="&times;";
+    if(o.type==="note"){
+      fx.setAttribute("aria-label","Throw out this note");fx.addEventListener("click",function(){Objects.trash(o.id);});
+      $(".fc",c).innerHTML='<textarea class="fnote" maxlength="400" aria-label="Note" placeholder="Write a note..."></textarea>';
+      var ta=$("textarea",c),st=null;ta.value=o.data.text||"";
+      ta.addEventListener("input",function(){o.data.text=ta.value;o.title=(ta.value.trim().split("\n")[0]||"Note").slice(0,40);clearTimeout(st);st=setTimeout(function(){Fridge.hold++;Objects.put(o).then(function(){Fridge.hold--;},function(){Fridge.hold--;});},400);});
+    }else{
+      fx.setAttribute("aria-label","Take it off the fridge");fx.addEventListener("click",function(){magnetSound();Fridge.setPinned(o.id,o.type,false);});
+      c.tabIndex=0;c.setAttribute("role","button");c.setAttribute("aria-label","Open "+(o.title||"paper"));
+      c.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();openPaper(o);}});
+    }
+    Fridge.drag(c,o);
+    return c;
+  },
+  fill:function(c,o){
+    if(o.type==="note"){var ta=$("textarea",c);if(document.activeElement!==ta&&ta.value!==(o.data.text||""))ta.value=o.data.text||"";return;}
+    var fc=$(".fc",c);fc.innerHTML="<b></b>";$("b",fc).textContent=o.title||(o.type==="page"?"Untitled page":"Untitled");
+    if(o.type==="list"){var items=(o.data.items||[]).filter(function(i){return i.text.trim();}),ul=el("ul");
+      items.slice(0,6).forEach(function(i){var li=el("li",i.done?"done":"");li.textContent=i.text;ul.appendChild(li);});
+      fc.appendChild(ul);if(items.length>6){var m=el("div","more");m.textContent="+ "+(items.length-6)+" more";fc.appendChild(m);}
+      if(!items.length){var e=el("div","more");e.textContent="Empty list";fc.appendChild(e);}}
+    else{var p=el("p");var t=(o.data.text||"").trim();p.textContent=t.length>170?t.slice(0,170)+"...":(t||"Blank page");fc.appendChild(p);}
+  },
+  drag:function(c,o){
+    var sx,sy,ox,oy,down=false,moved=false,last=0;
+    c.addEventListener("pointerdown",function(e){var tg=e.target.tagName;if(tg==="TEXTAREA"||tg==="BUTTON")return;down=true;moved=false;sx=e.clientX;sy=e.clientY;ox=c.offsetLeft;oy=c.offsetTop;c.setPointerCapture(e.pointerId);
+      var z=Fridge.maxZ()+1;Fridge.pos[o.id]=Fridge.pos[o.id]||{x:0,y:0};Fridge.pos[o.id].z=z;c.style.zIndex=z;});
+    c.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.abs(dx)+Math.abs(dy)<5)return;
+      if(!moved){moved=true;c.classList.add("dragging");}
+      var box=c.parentNode,bw=box.clientWidth,bh=box.clientHeight;
+      var x=Math.min(bw-c.offsetWidth,Math.max(0,ox+dx)),y=Math.min(bh-c.offsetHeight*.6,Math.max(0,oy+dy));
+      c.style.left=(x/bw*100)+"%";c.style.top=(y/bh*100)+"%";});
+    c.addEventListener("pointerup",function(e){if(!down)return;down=false;c.classList.remove("dragging");
+      if(moved){var p=Fridge.pos[o.id];p.x=parseFloat(c.style.left);p.y=parseFloat(c.style.top);setSetting("fridge",Fridge.pos);magnetSound();return;}
+      setSetting("fridge",Fridge.pos);
+      if(o.type==="note"){var ta=$("textarea",c);if(ta)ta.focus();return;}
+      if(e.pointerType!=="mouse"||Date.now()-last<450){last=0;openPaper(o);}else last=Date.now();});
+  },
+  setPinned:function(id,type,val){
+    var mod=type==="list"?ListMaker:Notebook,open=wins[type==="list"?"list":"notebook"],m=open?(type==="list"?ListMaker.lists:Notebook.pages).filter(function(x){return x.id===id;})[0]:null;
+    if(m){mod.flush();m.data.pinned=val;return Objects.put(m).then(function(){if(mod.cur===id){if(type==="list")ListMaker.foot();else Notebook.count();}});}
+    return Objects.get(id).then(function(o){if(!o)return;o.data.pinned=val;return Objects.put(o);});
+  },
+  pinFrom:function(winId){
+    var o=winId==="list"?ListMaker.curObj():Notebook.curObj();if(!o)return;magnetSound();
+    var f=$('.furn[data-id="fridge"]');if(f){f.classList.add("filed");setTimeout(function(){f.classList.remove("filed");},500);}
+    if(!o.data.pinned)Fridge.setPinned(o.id,o.type,true);
+  },
+  newNote:function(){
+    var go=wins["f-fridge"]&&curRoom==="kitchen"?Promise.resolve():Fridge.open();
+    return go.then(function(){Fridge.hold++;return Objects.create("note",{title:"Note",data:{text:""}});}).then(function(o){
+      Fridge.pos[o.id]=Fridge.freeSpot(Object.keys(Fridge.pos).length);setSetting("fridge",Fridge.pos);Fridge.hold--;magnetSound();
+      return Fridge.render().then(function(){var ta=document.querySelector('.fcard[data-id="'+o.id+'"] textarea');if(ta)ta.focus();});
+    },function(){Fridge.hold--;});
+  }
+};
+Objects.onChange(function(){if(wins["f-fridge"]&&!Fridge.hold)Fridge.render();});
 
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
@@ -485,7 +580,7 @@ function menus(){
   mr.addEventListener("click",function(e){e.stopPropagation();var on=!dr.classList.contains("on");close();closeR();if(on){dr.innerHTML=roomMenuItems();var r=mr.getBoundingClientRect();dr.style.left=r.left+"px";dr.classList.add("on");mr.classList.add("open");}});
   document.addEventListener("click",closeR);
   dr.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;closeR();
-    if(b.dataset.room)goRoom(b.dataset.room);else if(b.dataset.back&&prevRoom)goRoom(prevRoom);else if(b.dataset.app)openApp(b.dataset.app);else if(b.dataset.drawer)Cabinet.open(b.dataset.drawer);else if(b.dataset.furn){ROOMS[curRoom].items.forEach(function(it){if(it.id===b.dataset.furn)furnOpen(it);});}});
+    if(b.dataset.room)goRoom(b.dataset.room);else if(b.dataset.back&&prevRoom)goRoom(prevRoom);else if(b.dataset.app)openApp(b.dataset.app);else if(b.dataset.drawer)Cabinet.open(b.dataset.drawer);else if(b.dataset.note)Fridge.newNote();else if(b.dataset.furn){ROOMS[curRoom].items.forEach(function(it){if(it.id===b.dataset.furn)furnOpen(it);});}});
   $("#roomName").addEventListener("click",function(){goRoom(curRoom==="study"?"kitchen":"study");});
   $("#snd").addEventListener("click",function(){muted=!muted;setSetting("muted",muted);drawSound();if(window.SomewhereicaRadio)SomewhereicaRadio.setMuted(muted);if(!muted)click();});
   $("#radioMini").addEventListener("click",function(){if(window.SomewhereicaRadio)SomewhereicaRadio.pause();});
