@@ -6,9 +6,20 @@
 <title>Somewhereica Online</title>
 <meta name="description" content="Somewhereica Online. Founded December 3, 2026.">
 <meta property="og:title" content="Somewhereica Online">
+<meta name="twitter:title" content="Somewhereica Online">
 <meta property="og:description" content="Founded December 3, 2026.">
 <meta property="og:url" content="https://somewhereicaonline.com/">
-<link rel="icon" id="favicon" href="data:,">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Somewhereica Online">
+<meta property="og:image" content="https://somewhereicaonline.com/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Somewhereica Online: the bitten-egg mark in a guilloche ring, founded December 3, 2026">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://somewhereicaonline.com/assets/og-card.png">
 <style>
 @font-face{font-family:"Plex";src:url("assets/fonts/IBMPlexSans.ttf") format("truetype");font-weight:100 700;font-stretch:85% 100%;font-display:swap}
 :root{--ink:#000;--paper:#fff;--grey:#c0c0c0;--dark:#555;--desk1:#2a7f86;--desk2:#1f6a71;--hi:#ffff55;--blue:#0000aa}
@@ -121,7 +132,7 @@ document.querySelectorAll("svg[data-pix]").forEach(function(s){
  s.innerHTML=ICONS[k].replace(/ID/g,"_"+(++window.__icn||(window.__icn=1)));
  if(k==="logo"){s.style.display="block";s.style.margin="0 auto";}
 });
-document.getElementById("favicon").href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -5.5 64 64">'+ICONS.logosm+'</svg>');
+
 function tick(){var d=new Date(),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  var h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;var mi=("0"+d.getMinutes()).slice(-2);
  document.getElementById("clock").textContent=days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" "+d.getFullYear()+"  "+h+":"+mi+" "+ap;}
