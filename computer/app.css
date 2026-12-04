@@ -81,3 +81,29 @@ button{font:inherit;color:inherit}
 .pal-row .t{font-weight:700;font-size:14px}.pal-row .k{grid-row:2;font-size:12px;color:var(--dark)}.pal-row button{grid-row:1/3;grid-column:2;align-self:center}
 .btn.small{padding:3px 12px;font-size:13px}.btn:disabled{opacity:.35;cursor:default}
 .pal .btns{display:flex;justify-content:flex-end}
+.lm-body{padding:0}
+.lm{display:flex;min-height:340px}
+.lm-side{width:180px;flex:none;border-right:2px solid var(--ink);padding:12px 10px;display:flex;flex-direction:column;gap:8px;background:repeating-linear-gradient(0deg,#fff 0 23px,#eee 23px 24px)}
+.lm-lists{display:flex;flex-direction:column;gap:2px;overflow:auto;max-height:380px}
+.lm-li{display:flex;justify-content:space-between;gap:6px;border:none;background:none;text-align:left;padding:5px 8px;font-size:14px;cursor:pointer}
+.lm-li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lm-li .c{color:var(--dark);font-size:12px;flex:none}
+.lm-li.cur{background:var(--ink);color:var(--paper)}.lm-li.cur .c{color:#ccc}
+.lm-pick{display:none}
+.lm-main{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.lm-title{font:700 22px "Plex",sans-serif;border:none;border-bottom:2px solid var(--ink);padding:2px 0 6px;outline:none;width:100%;background:none}
+.lm-items{display:flex;flex-direction:column}
+.lm-item{display:flex;align-items:center;gap:10px;border-bottom:1px dotted #999;padding:3px 0}
+.lm-item input{flex:1;border:none;outline:none;font:15px "Plex",sans-serif;padding:5px 0;background:none;min-width:0}
+.lm-item.done input{text-decoration:line-through;color:var(--dark)}
+.lm-check{width:20px;height:20px;flex:none;border:2px solid var(--ink);background:var(--paper);cursor:pointer;position:relative;padding:0}
+.lm-item.done .lm-check::after{content:"";position:absolute;left:4px;top:0;width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.lm-x{border:none;background:none;font-size:18px;color:#999;cursor:pointer;opacity:0}.lm-item:hover .lm-x,.lm-x:focus{opacity:1}
+.lm-add{align-self:flex-start;border:none;background:none;color:var(--dark);font-size:14px;padding:8px 0;cursor:pointer}
+.lm-add:hover{color:var(--ink)}
+.lm-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:2px solid var(--ink);flex-wrap:wrap}
+.lm-foot .sp{flex:1}.lm-done{font-size:13px;color:var(--dark)}.lm-done.yay{color:var(--ink);font-weight:700;background:var(--hi);padding:1px 6px}
+@media (max-width:700px){.lm{flex-direction:column}.lm-side{width:auto;border-right:none;border-bottom:2px solid var(--ink);flex-direction:row;background:#fff}.lm-lists{display:none}.lm-pick{display:block;flex:1;font:15px "Plex",sans-serif}}
+
+[hidden]{display:none!important}
+#clock{white-space:nowrap}
+@media (max-width:700px){#clock .d{display:none}}
