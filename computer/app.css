@@ -115,3 +115,50 @@ button{font:inherit;color:inherit}
 .nb-title{font:700 20px/40px "Plex",sans-serif;height:40px;border:none;outline:none;background:transparent;padding:0;width:100%}
 .nb-text{flex:1;border:none;outline:none;resize:none;background:transparent;font:15px/20px "Plex",sans-serif;padding:0;min-height:220px;width:100%}
 .nb .lm-foot{border-top:none;padding-top:2px;margin-top:0}
+
+/* rooms */
+#room{position:fixed;inset:32px 0 0 0}
+body.r-kitchen{background-color:#e0b25a;background-image:repeating-conic-gradient(#d4a24a 0 25%,#e0b25a 0 50%)}
+#room .floor{position:absolute;left:0;right:0;bottom:0;height:30%;border-top:3px solid var(--ink);background-color:#1f6a71;background-image:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.35) 118px 120px),repeating-conic-gradient(#1b5a60 0 25%,#1f6a71 0 50%);background-size:auto,4px 4px}
+body.r-kitchen #room .floor{background-color:#fff;background-image:linear-gradient(#000 2px,transparent 2px),linear-gradient(90deg,#000 2px,transparent 2px),repeating-conic-gradient(#e8e4da 0 25%,#fff 0 50%);background-size:48px 48px,48px 48px,4px 4px}
+#room .base{position:absolute;left:0;right:0;bottom:calc(30% + 3px);height:10px;background:var(--paper);border-top:2px solid var(--ink)}
+.icon.furn{width:auto}
+.icon.furn.z-floor{bottom:calc(30% - 30px)}
+.icon.furn .pic{width:auto;height:auto}
+.icon.furn span,.acc span,.deskf .lbl span{background:#1f6a71;color:var(--paper)}
+body.r-kitchen .icon.furn span{background:var(--ink)}
+.icon.furn.z-wall span{background:var(--desk1)}
+.icon.furn.sel span,.acc.sel span{background:var(--ink)}
+.icon.furn[data-id="trash"]{right:16%}
+.deskf{position:absolute;left:calc(50% - 250px);bottom:calc(30% - 30px);width:500px}
+.deskf .accs{display:flex;justify-content:space-around;align-items:flex-end;padding:0 18px}
+.acc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;cursor:default;touch-action:none}
+.acc span{padding:1px 6px;white-space:nowrap}
+.acc:focus-visible,.icon.furn:focus-visible{outline:2px dashed var(--paper);outline-offset:4px}
+.deskf .slab{height:16px;background:var(--paper);border:3px solid var(--ink);margin-top:4px}
+.deskf .under{display:flex;justify-content:space-between;height:72px}
+.deskf .leg{width:8px;background:var(--ink);margin-left:16px}
+.deskf .drawers{width:120px;border:3px solid var(--ink);border-top:none;background:var(--paper);display:flex;flex-direction:column;margin-right:10px}
+.deskf .drawers i{flex:1;border-bottom:2px solid var(--ink);position:relative}
+.deskf .drawers i::after{content:"";position:absolute;left:46px;top:45%;width:26px;height:4px;background:var(--ink)}
+.deskf .lbl{text-align:center;margin-top:6px;font-size:14px}.deskf .lbl span{padding:1px 6px}
+.roomname{font:700 14px "Plex",sans-serif;border:2px solid var(--ink);background:var(--paper);padding:1px 10px;cursor:pointer}
+.roomname:hover{background:var(--ink);color:var(--paper)}
+.dropdown kbd{float:right;font:12px "Plex",sans-serif;color:var(--dark);margin-left:24px}
+.dropdown button:hover kbd{color:#ccc}
+.dropdown button:disabled{opacity:.4}
+@media (max-width:700px){
+ .icon.furn .pic{zoom:.55}
+ .deskf{width:236px;left:calc(50% - 118px)}
+ .deskf .accs{padding:0}.acc svg{width:32px;height:32px}.acc span{font-size:9px;padding:0 2px}
+ .deskf .under{height:44px}.deskf .drawers{width:74px;margin-right:6px}.deskf .drawers i::after{left:24px;width:24px}
+ .icon.furn[data-id="cabinet"]{left:1%!important}
+ .icon.furn[data-id="door-kitchen"]{right:1%!important}
+ .icon.furn[data-id="door-study"]{left:1%!important}
+ .icon.furn[data-id="trash"]{right:auto;left:calc(50% - 36px);bottom:5%}
+ .icon.furn[data-id="fridge"]{left:31%!important}
+ .icon.furn[data-id="counter"]{left:auto!important;right:1%}
+ .icon.furn span{font-size:11px}
+}
+@media (max-width:480px){#clock{display:none}}
+

@@ -94,8 +94,8 @@ function powerOn(){
 var z=10,wins={};
 function front(w){w.style.zIndex=++z;Object.keys(wins).forEach(function(k){wins[k].classList.toggle("back",wins[k]!==w);});}
 function makeWindow(id,title,bodyHTML,pos,cls){
-  if(wins[id]){wins[id].style.display="flex";front(wins[id]);return wins[id];}
-  var w=el("section","win"+(cls?" "+cls:""));w.dataset.id=id;
+  if(wins[id]){if(wins[id].dataset.room!=="*")wins[id].dataset.room=curRoom;wins[id].style.display="flex";front(wins[id]);return wins[id];}
+  var w=el("section","win"+(cls?" "+cls:""));w.dataset.id=id;w.dataset.room=(cls==="dlg"||id==="trash"||id==="about")?"*":curRoom;
   w.innerHTML='<div class="title"><i title="Close"></i><span class="st"></span><b></b><span class="st"></span><span class="sp"></span></div><div class="body"></div>';
   $("b",w).textContent=title;$(".body",w).innerHTML=bodyHTML;
   var p=pos||{x:Math.max(20,innerWidth/2-220+Object.keys(wins).length*26),y:70+Object.keys(wins).length*26,w:440};
@@ -112,25 +112,88 @@ function makeWindow(id,title,bodyHTML,pos,cls){
 }
 function closeWindow(id){var w=wins[id];if(!w)return;w.remove();delete wins[id];saveLayout();}
 
-/* ---------- desktop icons ---------- */
-function placeIcons(layout){
-  var desk=$("#desk");desk.innerHTML="";
-  APPS.forEach(function(a,i){
-    var ic=el("div","icon");ic.dataset.id=a.id;ic.tabIndex=0;ic.setAttribute("role","button");ic.setAttribute("aria-label","Open "+a.name);
-    ic.innerHTML='<div class="pic">'+iconSVG(a.id,a.id==="trash"?60:56)+'</div><span>'+a.name+'</span>';
-    var p=(layout.icons||{})[a.id];
-    var def=a.id==="trash"?{x:innerWidth-120,y:innerHeight-150}:{x:innerWidth-120,y:20+i*104};
-    if(innerWidth<=700)def=a.id==="trash"?{x:innerWidth-110,y:innerHeight-150}:{x:12+(i%3)*104,y:16+Math.floor(i/3)*110};
-    p=p&&p.x<innerWidth-40&&p.y<innerHeight-60?p:def;
-    ic.style.left=p.x+"px";ic.style.top=p.y+"px";
-    desk.appendChild(ic);
-    var sx,sy,ox,oy,moved=false,down=false;
-    ic.addEventListener("pointerdown",function(e){down=true;moved=false;sx=e.clientX;sy=e.clientY;ox=ic.offsetLeft;oy=ic.offsetTop;ic.setPointerCapture(e.pointerId);document.querySelectorAll(".icon").forEach(function(x){x.classList.toggle("sel",x===ic);});});
-    ic.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){ic.style.left=Math.max(0,ox+dx)+"px";ic.style.top=Math.max(0,oy+dy)+"px";}});
-    ic.addEventListener("pointerup",function(e){down=false;if(moved){saveLayout();return;}if(e.pointerType!=="mouse"||ic.dataset.last&&Date.now()-ic.dataset.last<450){openApp(a.id);}ic.dataset.last=Date.now();});
-    ic.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openApp(a.id);}});
+/* ---------- rooms: literal in structure, abstract in drawing ---------- */
+var FURN={
+ cabinet:{vb:"0 0 64 98",w:84,h:128,svg:'<rect x="6" y="2" width="52" height="92" rx="2" fill="#fff" stroke="#000" stroke-width="3"/><rect x="11" y="7" width="42" height="25" fill="#fff" stroke="#000" stroke-width="2"/><rect x="24" y="12" width="16" height="7" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M27 25h10" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><rect x="11" y="36" width="42" height="25" fill="#fff" stroke="#000" stroke-width="2"/><rect x="24" y="41" width="16" height="7" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M27 54h10" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><rect x="11" y="65" width="42" height="25" fill="#fff" stroke="#000" stroke-width="2"/><rect x="24" y="70" width="16" height="7" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M27 83h10" stroke="#000" stroke-width="2.5" stroke-linecap="round"/><rect x="10" y="94" width="8" height="3" fill="#000"/><rect x="46" y="94" width="8" height="3" fill="#000"/>'},
+ fridge:{vb:"0 0 64 98",w:90,h:138,svg:'<rect x="12" y="2" width="40" height="92" rx="5" fill="#fff" stroke="#000" stroke-width="3"/><path d="M12 32h40" stroke="#000" stroke-width="3"/><path d="M18 10v16M18 40v26" stroke="#000" stroke-width="3.5" stroke-linecap="round"/><rect x="28" y="44" width="16" height="20" fill="#fff" stroke="#000" stroke-width="1.6" transform="rotate(-5 36 54)"/><path d="M31 50h10M31 54h10M31 58h7" stroke="#000" stroke-width="1.2" transform="rotate(-5 36 54)"/><circle cx="36" cy="44" r="2.6" fill="#ffff55" stroke="#000" stroke-width="1.4"/><circle cx="40" cy="16" r="2.6" fill="#000"/><rect x="16" y="94" width="8" height="3" fill="#000"/><rect x="40" y="94" width="8" height="3" fill="#000"/>'},
+ door:{vb:"0 0 64 108",w:80,h:136,svg:'<rect x="6" y="2" width="52" height="104" fill="#fff" stroke="#000" stroke-width="3"/><rect x="13" y="10" width="38" height="36" fill="none" stroke="#000" stroke-width="2"/><rect x="13" y="54" width="38" height="44" fill="none" stroke="#000" stroke-width="2"/><circle cx="48" cy="52" r="3.2" fill="#ffff55" stroke="#000" stroke-width="1.6"/>'},
+ frame:{vb:"0 0 80 60",w:104,h:78,svg:'<rect x="6" y="6" width="68" height="52" fill="#fff" stroke="#000" stroke-width="3"/><rect x="13" y="13" width="54" height="38" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M40 1l-14 5M40 1l14 5" stroke="#000" stroke-width="1.5"/>'},
+ clock:{vb:"0 0 60 60",w:70,h:70,svg:'<circle cx="30" cy="30" r="26" fill="#fff" stroke="#000" stroke-width="3"/><g class="ticks"></g><path class="hh" d="M30 30V17" stroke="#000" stroke-width="3.4" stroke-linecap="round"/><path class="mm" d="M30 30V10" stroke="#000" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="30" r="2.4" fill="#000"/>'},
+ window:{vb:"0 0 100 80",w:150,h:120,svg:'<rect x="4" y="4" width="92" height="72" fill="#1b1f3b" stroke="#000" stroke-width="3"/><path d="M50 4v72M4 40h92" stroke="#fff" stroke-width="4"/><circle cx="76" cy="20" r="6" fill="#ffff55"/>'},
+ counter:{vb:"0 0 200 96",w:260,h:125,svg:'<rect x="2" y="20" width="196" height="8" fill="#fff" stroke="#000" stroke-width="3"/><rect x="8" y="28" width="184" height="66" fill="#fff" stroke="#000" stroke-width="3"/><path d="M69 28v66M131 28v66" stroke="#000" stroke-width="2"/><path d="M30 46h18M92 46h18M154 46h18" stroke="#000" stroke-width="3" stroke-linecap="round"/><rect x="140" y="4" width="34" height="16" rx="3" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M146 4c2-4 6-4 8 0M158 4c2-4 6-4 8 0" fill="none" stroke="#000" stroke-width="1.5"/>'}
+};
+FURN.clock.svg=FURN.clock.svg.replace('<g class="ticks"></g>',(function(){var s="";for(var a=0;a<360;a+=30)s+='<rect x="29" y="7" width="2" height="5" fill="#000" transform="rotate('+a+' 30 30)"/>';return s;})());
+var ROOMS={
+ study:{name:"Study",items:[
+  {id:"frame",kind:"frame",label:"Wall frame",zone:"wall",pos:"left:9%;top:14%"},
+  {id:"clock",kind:"clock",label:"Clock",zone:"wall",pos:"left:40%;top:12%"},
+  {id:"cabinet",kind:"cabinet",label:"Filing cabinet",zone:"floor",pos:"left:7%"},
+  {id:"desk",kind:"desk",label:"Desk",zone:"floor"},
+  {id:"door-kitchen",kind:"door",label:"To the Kitchen",zone:"floor",pos:"right:4%",to:"kitchen"}]},
+ kitchen:{name:"Kitchen",items:[
+  {id:"window",kind:"window",label:"Window",zone:"wall",pos:"left:42%;top:12%"},
+  {id:"door-study",kind:"door",label:"To the Study",zone:"floor",pos:"left:4%",to:"study"},
+  {id:"fridge",kind:"fridge",label:"The Fridge",zone:"floor",pos:"left:22%"},
+  {id:"counter",kind:"counter",label:"Counter",zone:"floor",pos:"left:calc(50% - 130px)"}]}
+};
+var ACCESSORIES=[["list","List maker"],["notebook","Notebook"],["studio","Sticker Studio"],["radio","Radio"]];
+var curRoom="study",prevRoom=null;
+function doorSound(){tone(196,0,.09,.05,"triangle");tone(147,.08,.12,.05,"triangle");}
+function bindOpen(node,fn,single){
+  node.tabIndex=0;node.setAttribute("role","button");
+  node.addEventListener("pointerup",function(e){
+    document.querySelectorAll(".sel").forEach(function(x){if(x!==node)x.classList.remove("sel");});node.classList.add("sel");
+    if(single||e.pointerType!=="mouse"||(node.dataset.last&&Date.now()-node.dataset.last<450)){node.dataset.last=0;fn();}else node.dataset.last=Date.now();
   });
+  node.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}});
 }
+function furnOpen(it){
+  if(it.kind==="door")return goRoom(it.to);
+  if(it.kind==="desk")return openDesk();
+  var msg={cabinet:["Filing cabinet","The filing cabinet's drawers arrive in the next build step.","cabinet"],fridge:["The Fridge","The fridge door opens in an upcoming build step.","fridge"],frame:["Wall frame","Stickers go here once the Sticker Studio arrives.","frame"],counter:["Counter","Recipes and household things come later.","counter"]}[it.kind];
+  if(!msg)return;click();var f=FURN[msg[2]];
+  makeWindow("f-"+it.id,msg[0],'<div class="placeholder"><svg viewBox="'+f.vb+'" width="'+Math.round(f.w*.8)+'" height="'+Math.round(f.h*.8)+'" aria-hidden="true">'+f.svg+'</svg><div>'+msg[1]+'</div></div>',{x:Math.max(12,innerWidth/2-200),y:90,w:400});
+}
+function openDesk(){var first=$(".acc");if(first)first.focus();}
+function furnEl(it){
+  if(it.kind==="desk"){
+    var d=el("div","deskf");d.dataset.id="desk";
+    d.innerHTML='<div class="accs"></div><div class="slab"></div><div class="under"><span class="leg"></span><span class="drawers"><i></i><i></i></span></div><div class="lbl"><span>Desk</span></div>';
+    ACCESSORIES.forEach(function(a){var ac=el("div","acc");ac.dataset.id=a[0];ac.setAttribute("aria-label","Open "+a[1]);ac.innerHTML=iconSVG(a[0],52)+'<span></span>';$("span",ac).textContent=a[1];bindOpen(ac,function(){openApp(a[0]);});$(".accs",d).appendChild(ac);});
+    return d;
+  }
+  var f=FURN[it.kind],n=el("div","icon furn z-"+it.zone);n.dataset.id=it.id;n.setAttribute("aria-label",(it.kind==="door"?"Walk ":"Open ")+it.label);n.setAttribute("style",it.pos);
+  n.innerHTML='<div class="pic"><svg viewBox="'+f.vb+'" width="'+f.w+'" height="'+f.h+'" aria-hidden="true">'+f.svg+'</svg></div><span></span>';$("span",n).textContent=it.label;
+  if(it.kind!=="clock"&&it.kind!=="window")bindOpen(n,function(){furnOpen(it);},it.kind==="door");
+  return n;
+}
+function drawRoom(){
+  var r=$("#room");r.innerHTML='<div class="base"></div><div class="floor"></div>';
+  document.body.classList.remove("r-study","r-kitchen");document.body.classList.add("r-"+curRoom);
+  ROOMS[curRoom].items.forEach(function(it){r.appendChild(furnEl(it));});
+  var t=el("div","icon furn z-floor");t.dataset.id="trash";t.setAttribute("aria-label","Open Trash Pal");
+  t.innerHTML='<div class="pic">'+iconSVG("trash",84)+'</div><span>Trash Pal</span>';bindOpen(t,function(){openApp("trash");});r.appendChild(t);
+  var rn=$("#roomName");if(rn)rn.textContent=ROOMS[curRoom].name;
+  tickClock();TrashPal.refresh();
+}
+function tickClock(){var c=$('.furn[data-id="clock"]');if(!c)return;var d=new Date(),h=d.getHours()%12,m=d.getMinutes();
+  $(".hh",c).setAttribute("transform","rotate("+(h*30+m/2)+" 30 30)");$(".mm",c).setAttribute("transform","rotate("+(m*6)+" 30 30)");}
+setInterval(tickClock,30000);
+function showRoomWindows(){Object.keys(wins).forEach(function(k){var w=wins[k],r=w.dataset.room;w.style.display=(r==="*"||r===curRoom)?"flex":"none";});}
+function goRoom(id){
+  if(!ROOMS[id]||id===curRoom)return;prevRoom=curRoom;curRoom=id;doorSound();
+  drawRoom();showRoomWindows();setSetting("room",curRoom);
+}
+function roomMenuItems(){
+  var h='<button data-room="study">Study<kbd>Option 1</kbd></button><button data-room="kitchen">Kitchen<kbd>Option 2</kbd></button><button data-back="1"'+(prevRoom?"":" disabled")+'>Back<kbd>Option [</kbd></button><hr>';
+  ROOMS[curRoom].items.forEach(function(it){if(it.kind==="clock"||it.kind==="window"||it.kind==="door")return;if(it.kind==="desk"){ACCESSORIES.forEach(function(a){h+='<button data-app="'+a[0]+'">'+a[1]+'</button>';});}else h+='<button data-furn="'+it.id+'">'+it.label+'</button>';});
+  return h+'<button data-app="trash">Trash Pal</button>';
+}
+addEventListener("keydown",function(e){
+  if(!e.altKey||e.metaKey||e.ctrlKey)return;var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA")return;
+  if(e.code==="Digit1"){e.preventDefault();goRoom("study");}else if(e.code==="Digit2"){e.preventDefault();goRoom("kitchen");}else if(e.code==="BracketLeft"&&prevRoom){e.preventDefault();goRoom(prevRoom);}
+});
+
 function openApp(id){
   var a=APPS.filter(function(x){return x.id===id;})[0];if(!a)return;click();
   if(id==="radio"){var had=!!wins.radio,w=makeWindow("radio","Radio","",wins.radio?null:{x:Math.max(12,innerWidth/2-200),y:80,w:400});if(!had&&window.SomewhereicaRadio)SomewhereicaRadio.mount($(".body",w));return;}
@@ -345,9 +408,8 @@ addEventListener("pagehide",function(){Notebook.flush();});
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
 function saveLayout(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){
-  var icons={};document.querySelectorAll(".icon").forEach(function(ic){icons[ic.dataset.id]={x:ic.offsetLeft,y:ic.offsetTop};});
-  var open={};Object.keys(wins).forEach(function(k){var w=wins[k];if(k.indexOf("app:")===0||APPS.some(function(a){return a.id===k;}))open[k]={x:w.offsetLeft,y:w.offsetTop,w:w.offsetWidth};});
-  setSetting("layout",{icons:icons,open:open});
+  var open={};Object.keys(wins).forEach(function(k){var w=wins[k];if(APPS.some(function(a){return a.id===k;}))open[k]={x:w.offsetLeft,y:w.offsetTop,w:w.offsetWidth,room:w.dataset.room};});
+  setSetting("layout",{open:open,v:2});
 },250);}
 
 /* ---------- menus ---------- */
@@ -357,6 +419,13 @@ function menus(){
   m.addEventListener("click",function(e){e.stopPropagation();var on=!dd.classList.contains("on");close();if(on){var r=m.getBoundingClientRect();dd.style.left=r.left+"px";dd.classList.add("on");m.classList.add("open");}});
   document.addEventListener("click",close);
   dd.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;close();({about:about,save:saveCopy,open:openCopy,restart:function(){startup(false);}})[b.dataset.act]();});
+  var dr=$("#dd-room"),mr=$("#m-room");
+  function closeR(){dr.classList.remove("on");mr.classList.remove("open");}
+  mr.addEventListener("click",function(e){e.stopPropagation();var on=!dr.classList.contains("on");close();closeR();if(on){dr.innerHTML=roomMenuItems();var r=mr.getBoundingClientRect();dr.style.left=r.left+"px";dr.classList.add("on");mr.classList.add("open");}});
+  document.addEventListener("click",closeR);
+  dr.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;closeR();
+    if(b.dataset.room)goRoom(b.dataset.room);else if(b.dataset.back&&prevRoom)goRoom(prevRoom);else if(b.dataset.app)openApp(b.dataset.app);else if(b.dataset.furn){ROOMS[curRoom].items.forEach(function(it){if(it.id===b.dataset.furn)furnOpen(it);});}});
+  $("#roomName").addEventListener("click",function(){goRoom(curRoom==="study"?"kitchen":"study");});
   $("#snd").addEventListener("click",function(){muted=!muted;setSetting("muted",muted);drawSound();if(window.SomewhereicaRadio)SomewhereicaRadio.setMuted(muted);if(!muted)click();});
   $("#radioMini").addEventListener("click",function(){if(window.SomewhereicaRadio)SomewhereicaRadio.pause();});
 }
@@ -395,12 +464,13 @@ function dialog(msg,buttons){
 /* ---------- menu bar ---------- */
 function menubar(){
   var mb=el("div","menubar");
-  mb.innerHTML='<button class="m brand" id="m-egg" aria-haspopup="true">'+markSVG(MARK_SMALL,24)+'Somewhereica</button><span class="m hide-sm">File</span><span class="m hide-sm">Edit</span><span class="m hide-sm">View</span>'+
-   '<span class="right"><button class="snd" id="radioMini" hidden aria-label="Radio playing. Stop the radio"><svg viewBox="0 0 48 48" width="22" height="22" class="mini-cass">'+ICONS.radio+'</svg></button><span class="net" id="net"></span><button class="snd" id="snd"></button><span id="clock"></span></span>';
+  mb.innerHTML='<button class="m brand" id="m-egg" aria-haspopup="true">'+markSVG(MARK_SMALL,24)+'Somewhereica</button><button class="m" id="m-room" aria-haspopup="true">Room</button><span class="m hide-sm">Edit</span><span class="m hide-sm">View</span>'+
+   '<span class="right"><button class="snd" id="radioMini" hidden aria-label="Radio playing. Stop the radio"><svg viewBox="0 0 48 48" width="22" height="22" class="mini-cass">'+ICONS.radio+'</svg></button><span class="net" id="net"></span><button class="roomname" id="roomName" aria-label="Walk to the other room"></button><button class="snd" id="snd"></button><span id="clock"></span></span>';
   document.body.appendChild(mb);
   var dd=el("div","dropdown");dd.id="dd-egg";
   dd.innerHTML='<button data-act="about">About Somewhereica...</button><hr><button data-act="save">Save a copy...</button><button data-act="open">Open a copy...</button><hr><button data-act="restart">Restart</button>';
   document.body.appendChild(dd);
+  var dr=el("div","dropdown");dr.id="dd-room";document.body.appendChild(dr);
   function tick(){var d=new Date(),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;var c=$("#clock");c.innerHTML="<span class=\"d\"></span><span class=\"t\"></span>";c.firstChild.textContent=days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" ";c.lastChild.textContent=h+":"+("0"+d.getMinutes()).slice(-2)+" "+ap;}
   tick();setInterval(tick,10000);
   function net(){$("#net").textContent=navigator.onLine?"":"Working offline";}
@@ -413,14 +483,14 @@ function main(){
     var layout=r[0]||{},visits=r[2]||0;muted=!!r[1];
     if(window.SomewhereicaRadio){getSetting("radio").then(function(rs){SomewhereicaRadio.restore(rs);});SomewhereicaRadio.setMuted(muted);SomewhereicaRadio.state.onSave=function(st){setSetting("radio",st);};SomewhereicaRadio.onChange(function(){var m=$("#radioMini");if(m)m.hidden=!SomewhereicaRadio.state.playing;});}
     menubar();drawSound();menus();
-    var desk=el("div");desk.id="desk";document.body.appendChild(desk);placeIcons(layout);TrashPal.refresh();
+    var room=el("div");room.id="room";document.body.appendChild(room);curRoom="study";drawRoom();
     setSetting("visits",visits+1);
     var gate=muted?Promise.resolve():powerOn();
     gate.then(function(){return startup(visits===0);}).then(function(){
-      Object.keys(layout.open||{}).forEach(function(k){if(APPS.some(function(a){return a.id===k;})){openApp(k);var w=wins[k],p=layout.open[k];if(w&&p){w.style.left=p.x+"px";w.style.top=p.y+"px";}}});
+      Object.keys(layout.open||{}).forEach(function(k){if(APPS.some(function(a){return a.id===k;})){openApp(k);var w=wins[k],p=layout.open[k];if(w&&p){w.style.left=p.x+"px";w.style.top=p.y+"px";if(p.room&&w.dataset.room!=="*")w.dataset.room=p.room;}}});showRoomWindows();
     });
   }).catch(function(e){document.body.innerHTML='<p style="padding:40px;color:#fff">My Computer could not open its storage: '+(e&&e.message||e)+'</p>';});
-  addEventListener("resize",function(){getSetting("layout").then(function(l){placeIcons(l||{});TrashPal.refresh();});});
+  addEventListener("resize",function(){drawRoom();});
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});
 }
 main();
