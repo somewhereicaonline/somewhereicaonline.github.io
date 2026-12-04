@@ -107,7 +107,7 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 
 <script>
 var ICONS={
- logo:'<path d="M10 30A14 14 0 0 0 38 30A28 28 0 0 0 29.8 10.2A8.2 8.2 0 0 0 29.08 9.56A6.5 6.5 0 0 1 18.92 9.56A8.2 8.2 0 0 0 18.2 10.2A28 28 0 0 0 10 30Z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M10 30A14 14 0 0 0 38 30Z" fill="#000"/>',
+ logo:'<defs><mask id="bmID"><rect width="48" height="48" fill="#fff"/><circle cx="24" cy="9.6" r="6.2" fill="#000"/></mask><clipPath id="ecID"><path d="M10 30A14 14 0 0 0 38 30A28 28 0 0 0 29.8 10.2A8.2 8.2 0 0 0 18.2 10.2A28 28 0 0 0 10 30Z"/></clipPath></defs><g mask="url(#bmID)"><path d="M10 30A14 14 0 0 0 38 30A28 28 0 0 0 29.8 10.2A8.2 8.2 0 0 0 18.2 10.2A28 28 0 0 0 10 30Z" fill="#fff" stroke="#000" stroke-width="3"/><path d="M10 30A14 14 0 0 0 38 30Z" fill="#000"/></g><circle cx="24" cy="9.6" r="7.7" fill="none" stroke="#000" stroke-width="3" clip-path="url(#ecID)" mask="url(#bmID)"/>',
  wifi:'<path d="M5 19a27 27 0 0 1 38 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M12 26.5a17 17 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M18.5 33.5a8 8 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="40" r="3.5" fill="currentColor"/>',
  disk:'<path d="M7 5h29l7 7v29a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><rect x="13" y="5" width="20" height="13" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="26" y="8" width="4" height="7" fill="currentColor"/><rect x="11" y="26" width="26" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 31h18M15 36h18" stroke="currentColor" stroke-width="2"/>',
  mail:'<rect x="4" y="10" width="40" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M5 12l19 15 19-15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 37l14-12M43 37L29 25" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -117,7 +117,7 @@ var ICONS={
 document.querySelectorAll("svg[data-pix]").forEach(function(s){
  var k=s.getAttribute("data-pix"),sz=+s.getAttribute("data-size")||48;
  s.setAttribute("viewBox","0 0 48 48");s.setAttribute("width",sz);s.setAttribute("height",sz);
- s.innerHTML=ICONS[k];
+ s.innerHTML=ICONS[k].replace(/ID/g,"_"+(++window.__icn||(window.__icn=1)));
  if(k==="logo"&&!s.closest(".menubar")){s.style.display="block";s.style.margin="0 auto";}
 });
 document.getElementById("favicon").href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="#000">'+ICONS.logo+'</svg>');
