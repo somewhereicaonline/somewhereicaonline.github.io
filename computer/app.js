@@ -26,6 +26,7 @@ var ICONS={
  fridge:'<rect x="11" y="3" width="26" height="42" rx="3" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M11 17h26" stroke="#000" stroke-width="2.2"/><path d="M15 8v5M15 21v8" stroke="#000" stroke-width="2.4" stroke-linecap="round"/><rect x="21" y="23" width="11" height="13" fill="#fff" stroke="#000" stroke-width="1.6" transform="rotate(-6 26.5 29.5)"/><path d="M23.5 27.5h6M23.5 30.5h6M23.5 33.5h4" stroke="#000" stroke-width="1.1" transform="rotate(-6 26.5 29.5)"/><circle cx="26.3" cy="22.6" r="2.2" fill="#ffff55" stroke="#000" stroke-width="1.5"/><circle cx="27" cy="9.5" r="2.4" fill="#000"/>',
  studio:'<rect x="5" y="7" width="30" height="30" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M11 17h4v-4h4v4h2v-4h4v4h4v4h-2v4h-2v2h-2v2h-4v-2h-2v-2h-2v-4h-2z" fill="#000"/><g transform="rotate(40 34 30)"><rect x="31" y="12" width="6" height="26" fill="#ffff55" stroke="#000" stroke-width="2.2"/><path d="M31 38l3 6 3-6z" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/><rect x="31" y="9" width="6" height="4" fill="#fff" stroke="#000" stroke-width="2"/></g>',
  trash:RACCOON,
+ radio:'<rect x="4" y="11" width="40" height="27" rx="3" fill="#fff" stroke="#000" stroke-width="2.4"/><rect x="9" y="15" width="30" height="8" fill="#7fd1c7" stroke="#000" stroke-width="1.6"/><circle cx="16" cy="27" r="4" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="32" cy="27" r="4" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="16" cy="27" r="1.4" fill="#000"/><circle cx="32" cy="27" r="1.4" fill="#000"/><path d="M20 27h8" stroke="#000" stroke-width="1.6"/><path d="M12 38l3-5h18l3 5" fill="none" stroke="#000" stroke-width="2"/>',
  speaker:'<path d="M6 18h7l9-8v28l-9-8H6z" fill="#000"/><path d="M28 17q5 7 0 14M33 12q9 12 0 24" '+S+' stroke="#000" stroke-width="3"/>',
  muted:'<path d="M6 18h7l9-8v28l-9-8H6z" fill="#000"/><path d="M29 18l12 12M41 18L29 30" '+S+' stroke="#000" stroke-width="3"/>'
 };
@@ -36,6 +37,7 @@ var APPS=[
  {id:"notebook",name:"Notebook",step:4},
  {id:"fridge",name:"The Fridge",step:5},
  {id:"studio",name:"Sticker Studio",step:6},
+ {id:"radio",name:"Radio",step:0},
  {id:"trash",name:"Trash Pal",step:2}
 ];
 
@@ -131,6 +133,7 @@ function placeIcons(layout){
 }
 function openApp(id){
   var a=APPS.filter(function(x){return x.id===id;})[0];if(!a)return;click();
+  if(id==="radio"){var had=!!wins.radio,w=makeWindow("radio","Radio","",wins.radio?null:{x:Math.max(12,innerWidth/2-200),y:80,w:400});if(!had&&window.SomewhereicaRadio)SomewhereicaRadio.mount($(".body",w));return;}
   var art=a.id==="trash"?iconSVG("trash",96):iconSVG(a.id,88);
   var line=a.id==="trash"?'"Ooh. You sure? This one\'s nice." He moves in at build step '+a.step+'.':"This app arrives at build step "+a.step+".";
   makeWindow(a.id,a.name,'<div class="placeholder">'+art+'<div>'+line+'</div></div>');
@@ -151,7 +154,8 @@ function menus(){
   m.addEventListener("click",function(e){e.stopPropagation();var on=!dd.classList.contains("on");close();if(on){var r=m.getBoundingClientRect();dd.style.left=r.left+"px";dd.classList.add("on");m.classList.add("open");}});
   document.addEventListener("click",close);
   dd.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;close();({about:about,save:saveCopy,open:openCopy,restart:function(){startup(false);}})[b.dataset.act]();});
-  $("#snd").addEventListener("click",function(){muted=!muted;setSetting("muted",muted);drawSound();if(!muted)click();});
+  $("#snd").addEventListener("click",function(){muted=!muted;setSetting("muted",muted);drawSound();if(window.SomewhereicaRadio)SomewhereicaRadio.setMuted(muted);if(!muted)click();});
+  $("#radioMini").addEventListener("click",function(){if(window.SomewhereicaRadio)SomewhereicaRadio.pause();});
 }
 function drawSound(){$("#snd").innerHTML=iconSVG(muted?"muted":"speaker",20);$("#snd").setAttribute("aria-label",muted?"Sound off. Turn sound on":"Sound on. Turn sound off");}
 function about(){
@@ -189,7 +193,7 @@ function dialog(msg,buttons){
 function menubar(){
   var mb=el("div","menubar");
   mb.innerHTML='<button class="m brand" id="m-egg" aria-haspopup="true">'+markSVG(MARK_SMALL,24)+'Somewhereica</button><span class="m hide-sm">File</span><span class="m hide-sm">Edit</span><span class="m hide-sm">View</span>'+
-   '<span class="right"><span class="net" id="net"></span><button class="snd" id="snd"></button><span id="clock"></span></span>';
+   '<span class="right"><button class="snd" id="radioMini" hidden aria-label="Radio playing. Stop the radio"><svg viewBox="0 0 48 48" width="22" height="22" class="mini-cass">'+ICONS.radio+'</svg></button><span class="net" id="net"></span><button class="snd" id="snd"></button><span id="clock"></span></span>';
   document.body.appendChild(mb);
   var dd=el("div","dropdown");dd.id="dd-egg";
   dd.innerHTML='<button data-act="about">About Somewhereica...</button><hr><button data-act="save">Save a copy...</button><button data-act="open">Open a copy...</button><hr><button data-act="restart">Restart</button>';
@@ -204,6 +208,7 @@ function menubar(){
 function main(){
   openDB().then(function(d){DB=d;return Promise.all([getSetting("layout"),getSetting("muted"),getSetting("visits")]);}).then(function(r){
     var layout=r[0]||{},visits=r[2]||0;muted=!!r[1];
+    if(window.SomewhereicaRadio){getSetting("radio").then(function(rs){SomewhereicaRadio.restore(rs);});SomewhereicaRadio.setMuted(muted);SomewhereicaRadio.state.onSave=function(st){setSetting("radio",st);};SomewhereicaRadio.onChange(function(){var m=$("#radioMini");if(m)m.hidden=!SomewhereicaRadio.state.playing;});}
     menubar();drawSound();menus();
     var desk=el("div");desk.id="desk";document.body.appendChild(desk);placeIcons(layout);
     setSetting("visits",visits+1);

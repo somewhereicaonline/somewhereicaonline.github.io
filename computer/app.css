@@ -69,3 +69,5 @@ button{font:inherit;color:inherit}
  .win{left:8px!important;right:8px;width:auto!important;top:44px!important}
 }
 @media (prefers-reduced-motion:reduce){#boot .greet{transition:none}}
+
+.mini-cass{animation:wob 1.2s ease-in-out infinite}@keyframes wob{50%{transform:rotate(-6deg)}}
