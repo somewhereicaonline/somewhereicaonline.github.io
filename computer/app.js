@@ -134,10 +134,69 @@ function placeIcons(layout){
 function openApp(id){
   var a=APPS.filter(function(x){return x.id===id;})[0];if(!a)return;click();
   if(id==="radio"){var had=!!wins.radio,w=makeWindow("radio","Radio","",wins.radio?null:{x:Math.max(12,innerWidth/2-200),y:80,w:400});if(!had&&window.SomewhereicaRadio)SomewhereicaRadio.mount($(".body",w));return;}
-  var art=a.id==="trash"?iconSVG("trash",96):iconSVG(a.id,88);
-  var line=a.id==="trash"?'"Ooh. You sure? This one\'s nice." He moves in at build step '+a.step+'.':"This app arrives at build step "+a.step+".";
+  if(id==="trash"){var hadT=!!wins.trash,tw=makeWindow("trash","Trash Pal","",wins.trash?null:{x:Math.max(12,innerWidth-560),y:Math.max(60,innerHeight-520),w:420});if(!hadT)TrashPal.render($(".body",tw));rummage();return;}
+  var art=iconSVG(a.id,88);
+  var line="This app arrives at build step "+a.step+".";
   makeWindow(a.id,a.name,'<div class="placeholder">'+art+'<div>'+line+'</div></div>');
 }
+
+/* ---------- objects: every list, page, note, sticker and photo is one of these ---------- */
+var objListeners=[];
+function objEmit(){objListeners.forEach(function(f){try{f();}catch(e){}});}
+var Objects={
+  onChange:function(f){objListeners.push(f);},
+  create:function(type,fields){var now=Date.now(),o={id:type+"-"+now.toString(36)+Math.random().toString(36).slice(2,7),type:type,title:"",data:{},created:now,updated:now,trashed:false};
+    Object.keys(fields||{}).forEach(function(k){o[k]=fields[k];});return Objects.put(o).then(function(){return o;});},
+  put:function(o){o.updated=Date.now();return tx("objects","readwrite",function(s){s.put(o);}).then(function(){objEmit();return o;});},
+  get:function(id){return tx("objects","readonly",function(s){return s.get(id);});},
+  all:function(){return allOf("objects").then(function(r){return r.map(function(x){return x.v;});});},
+  live:function(type){return Objects.all().then(function(l){return l.filter(function(o){return !o.trashed&&(!type||o.type===type);});});},
+  trash:function(id){return Objects.get(id).then(function(o){if(!o||o.trashed)return;o.trashed=true;o.trashedAt=Date.now();return Objects.put(o).then(function(){TrashPal.thrown();});});},
+  restore:function(id){return Objects.get(id).then(function(o){if(!o)return;o.trashed=false;delete o.trashedAt;return Objects.put(o).then(function(){TrashPal.say("Knew you'd come back for it.");rummage();});});},
+  empty:function(){return Objects.all().then(function(l){var gone=l.filter(function(o){return o.trashed;});return tx("objects","readwrite",function(s){gone.forEach(function(o){s.delete(o.id);});}).then(function(){objEmit();return gone.length;});});}
+};
+window.Somewhereica={objects:Objects};
+
+/* ---------- Trash Pal ---------- */
+var TYPE_NAMES={list:"List",page:"Notebook page",note:"Note",sticker:"Sticker",photo:"Photo"};
+function ago(t){var s=Math.round((Date.now()-t)/1000);if(s<60)return "just now";var m=Math.round(s/60);if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");var d=Math.round(h/24);return d+(d===1?" day ago":" days ago");}
+function crumple(){var a=audio();if(!a||muted)return;for(var i=0;i<6;i++){var t=a.currentTime+i*.035+Math.random()*.02,b=a.createBuffer(1,a.sampleRate*.05,a.sampleRate),d=b.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/(a.sampleRate*.008));var s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=2500+Math.random()*2500;g.gain.value=.12;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);}}
+function rummage(){var a=audio();if(!a||muted)return;for(var i=0;i<9;i++){tone(180+Math.random()*260,i*.06+Math.random()*.03,.05,.03,"square");}crumple();}
+function emptySound(){var a=audio();if(!a||muted)return;var s=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*.7,a.sampleRate),d=b.getChannelData(0);for(var j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.sin(Math.PI*j/d.length);var f=a.createBiquadFilter(),g=a.createGain();f.type="bandpass";f.frequency.setValueAtTime(400,a.currentTime);f.frequency.exponentialRampToValueAtTime(3000,a.currentTime+.6);g.gain.value=.14;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();[0,.08,.15].forEach(function(t){tone(900+Math.random()*500,.62+t,.08,.04,"triangle");});}
+var TrashPal={
+  count:0,
+  say:function(text){
+    var ic=document.querySelector('.icon[data-id="trash"]');if(!ic)return;
+    var old=document.getElementById("pal-bubble");if(old)old.remove();
+    var b=el("div","bubble");b.id="pal-bubble";b.textContent=text;document.body.appendChild(b);
+    var r=ic.getBoundingClientRect(),w=b.offsetWidth;
+    b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w+40))+"px";b.style.top=Math.max(40,r.top-b.offsetHeight-14)+"px";
+    clearTimeout(TrashPal.bt);TrashPal.bt=setTimeout(function(){b.classList.add("out");setTimeout(function(){b.remove();},400);},3600);
+  },
+  thrown:function(){crumple();TrashPal.refresh().then(function(n){TrashPal.say(n>=12?"Running out of room for all these gems.":"Ooh. You sure? This one's nice.");});},
+  refresh:function(){return Objects.all().then(function(l){var n=l.filter(function(o){return o.trashed;}).length;TrashPal.count=n;
+    var ic=document.querySelector('.icon[data-id="trash"]');if(ic){var bd=ic.querySelector(".badge");if(!bd){bd=el("i","badge");ic.querySelector(".pic").appendChild(bd);}bd.textContent=n;bd.hidden=n===0;}
+    return n;});},
+  render:function(body){
+    Objects.all().then(function(l){
+      var items=l.filter(function(o){return o.trashed;}).sort(function(a,b){return b.trashedAt-a.trashedAt;});
+      body.innerHTML='<div class="pal"><div class="pal-head">'+iconSVG("trash",72)+'<div><b></b><div class="pal-sub"></div></div></div><div class="pal-list"></div><div class="btns"><button class="btn" data-act="empty">Empty Trash...</button></div></div>';
+      body.querySelector(".pal-head b").textContent=items.length?(items.length+(items.length===1?" thing":" things")+" in here"):"Empty can";
+      body.querySelector(".pal-sub").textContent=items.length?"Recover puts it back where it was.":"Nothing to rummage through. Yet.";
+      var list=body.querySelector(".pal-list");
+      items.forEach(function(o){
+        var row=el("div","pal-row");row.innerHTML='<span class="t"></span><span class="k"></span><button class="btn small">Recover</button>';
+        row.querySelector(".t").textContent=o.title||"Untitled";row.querySelector(".k").textContent=(TYPE_NAMES[o.type]||o.type)+", thrown out "+ago(o.trashedAt);
+        row.querySelector("button").addEventListener("click",function(){Objects.restore(o.id);});list.appendChild(row);
+      });
+      var eb=body.querySelector('[data-act="empty"]');eb.disabled=!items.length;
+      eb.addEventListener("click",function(){
+        dialog("Empty the trash? "+items.length+(items.length===1?" thing":" things")+" will be deleted for good. This can't be undone.",[["Cancel",null],["Empty Trash",function(){Objects.empty().then(function(){emptySound();TrashPal.say("...I kept the good stuff.");});},true]]);
+      });
+    });
+  }
+};
+Objects.onChange(function(){TrashPal.refresh();if(wins.trash)TrashPal.render($(".body",wins.trash));});
 
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
@@ -210,14 +269,14 @@ function main(){
     var layout=r[0]||{},visits=r[2]||0;muted=!!r[1];
     if(window.SomewhereicaRadio){getSetting("radio").then(function(rs){SomewhereicaRadio.restore(rs);});SomewhereicaRadio.setMuted(muted);SomewhereicaRadio.state.onSave=function(st){setSetting("radio",st);};SomewhereicaRadio.onChange(function(){var m=$("#radioMini");if(m)m.hidden=!SomewhereicaRadio.state.playing;});}
     menubar();drawSound();menus();
-    var desk=el("div");desk.id="desk";document.body.appendChild(desk);placeIcons(layout);
+    var desk=el("div");desk.id="desk";document.body.appendChild(desk);placeIcons(layout);TrashPal.refresh();
     setSetting("visits",visits+1);
     var gate=muted?Promise.resolve():powerOn();
     gate.then(function(){return startup(visits===0);}).then(function(){
       Object.keys(layout.open||{}).forEach(function(k){if(APPS.some(function(a){return a.id===k;})){openApp(k);var w=wins[k],p=layout.open[k];if(w&&p){w.style.left=p.x+"px";w.style.top=p.y+"px";}}});
     });
   }).catch(function(e){document.body.innerHTML='<p style="padding:40px;color:#fff">My Computer could not open its storage: '+(e&&e.message||e)+'</p>';});
-  addEventListener("resize",function(){getSetting("layout").then(function(l){placeIcons(l||{});});});
+  addEventListener("resize",function(){getSetting("layout").then(function(l){placeIcons(l||{});TrashPal.refresh();});});
   if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});
 }
 main();
