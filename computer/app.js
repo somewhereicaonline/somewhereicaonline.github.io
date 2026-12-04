@@ -135,6 +135,7 @@ function openApp(id){
   var a=APPS.filter(function(x){return x.id===id;})[0];if(!a)return;click();
   if(id==="radio"){var had=!!wins.radio,w=makeWindow("radio","Radio","",wins.radio?null:{x:Math.max(12,innerWidth/2-200),y:80,w:400});if(!had&&window.SomewhereicaRadio)SomewhereicaRadio.mount($(".body",w));return;}
   if(id==="list"){ListMaker.open();return;}
+  if(id==="notebook"){Notebook.open();return;}
   if(id==="trash"){var hadT=!!wins.trash,tw=makeWindow("trash","Trash Pal","",wins.trash?null:{x:Math.max(12,innerWidth-560),y:Math.max(60,innerHeight-520),w:420});if(!hadT)TrashPal.render($(".body",tw));rummage();return;}
   var art=iconSVG(a.id,88);
   var line="This app arrives at build step "+a.step+".";
@@ -280,6 +281,66 @@ var ListMaker={
 };
 Objects.onChange(function(){if(wins.list&&ListMaker.body&&!ListMaker.hold&&!ListMaker.pending){Objects.live("list").then(function(l){var had=ListMaker.lists.map(function(x){return x.id;}).join();var now=l.map(function(x){return x.id;}).sort().join();if(had.split(",").sort().join()!==now)ListMaker.load(false).then(function(){ListMaker.main();});});}});
 addEventListener("pagehide",function(){ListMaker.flush();});
+
+/* ---------- Notebook (grid paper) ---------- */
+var Notebook={
+  cur:null,pages:[],body:null,saveT:null,pending:null,hold:0,
+  open:function(){
+    var had=!!wins.notebook,w=makeWindow("notebook","Notebook","",wins.notebook?null:{x:Math.max(12,innerWidth/2-300),y:90,w:640});
+    if(had)return;Notebook.body=$(".body",w);Notebook.body.classList.add("lm-body");
+    Notebook.body.innerHTML='<div class="lm nb"><aside class="lm-side"><button class="btn small nb-new">+ New page</button><div class="lm-lists"></div><select class="lm-pick" aria-label="Choose a page"></select></aside><section class="nb-main"></section></div>';
+    $(".nb-new",Notebook.body).addEventListener("click",Notebook.newPage);
+    $(".lm-pick",Notebook.body).addEventListener("change",function(e){Notebook.select(e.target.value);});
+    Notebook.load(true);
+  },
+  load:function(first){
+    return Objects.live("page").then(function(l){
+      Notebook.pages=l.sort(function(a,b){return b.created-a.created;});
+      if(!Notebook.pages.length&&first)return Notebook.newPage();
+      if(!Notebook.cur||!Notebook.pages.some(function(x){return x.id===Notebook.cur;}))Notebook.cur=Notebook.pages[0]&&Notebook.pages[0].id;
+      Notebook.side();if(first||!$(".nb-title",Notebook.body))Notebook.main();
+    });
+  },
+  newPage:function(){
+    Notebook.flush();Notebook.hold++;
+    return Objects.create("page",{title:"",data:{text:"",pinned:false}}).then(function(o){Notebook.cur=o.id;return Notebook.load(false).then(function(){Notebook.main();var t=$(".nb-title",Notebook.body);if(t)t.focus();});}).then(function(){Notebook.hold--;},function(){Notebook.hold--;});
+  },
+  select:function(id){Notebook.flush();Notebook.cur=id;Notebook.side();Notebook.main();},
+  curObj:function(){return Notebook.pages.filter(function(x){return x.id===Notebook.cur;})[0];},
+  dateOf:function(t){var d=new Date(t);return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+", "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()]+" "+d.getDate()+", "+d.getFullYear();},
+  side:function(){
+    var box=$(".lm-lists",Notebook.body),pick=$(".lm-pick",Notebook.body);if(!box)return;box.innerHTML="";pick.innerHTML="";
+    Notebook.pages.forEach(function(o){
+      var b=el("button","lm-li"+(o.id===Notebook.cur?" cur":""));b.innerHTML='<span class="n"></span><span class="c"></span>';
+      var d=new Date(o.created);$(".n",b).textContent=o.title||"Untitled page";$(".c",b).textContent=(d.getMonth()+1)+"/"+d.getDate();
+      b.addEventListener("click",function(){Notebook.select(o.id);});box.appendChild(b);
+      var op=el("option");op.value=o.id;op.textContent=o.title||"Untitled page";if(o.id===Notebook.cur)op.selected=true;pick.appendChild(op);
+    });
+  },
+  main:function(){
+    var m=$(".nb-main",Notebook.body),o=Notebook.curObj();if(!m)return;m.innerHTML="";
+    if(!o){m.innerHTML='<div class="placeholder">'+iconSVG("notebook",72)+'<div>No pages yet.</div></div>';return;}
+    m.innerHTML='<div class="nb-paper"><div class="nb-date"></div><input class="nb-title" maxlength="80" placeholder="Title" aria-label="Page title"><textarea class="nb-text" aria-label="Page" placeholder="Start writing..."></textarea></div><div class="lm-foot"><span class="lm-done nb-count"></span><span class="sp"></span><button class="btn small" data-a="pin"></button><button class="btn small" data-a="trash">Throw out</button></div>';
+    $(".nb-date",m).textContent=Notebook.dateOf(o.created);
+    var title=$(".nb-title",m),text=$(".nb-text",m);title.value=o.title;text.value=o.data.text||"";
+    title.addEventListener("input",function(){o.title=title.value;Notebook.save(true);Notebook.sideSoon();});
+    title.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();text.focus();}});
+    text.addEventListener("input",function(){o.data.text=text.value;Notebook.save(true);Notebook.count();});
+    m.querySelectorAll(".lm-foot [data-a]").forEach(function(b){b.addEventListener("click",function(){Notebook.action(b.dataset.a);});});
+    Notebook.count();
+  },
+  sideSoon:function(){clearTimeout(Notebook.sideT);Notebook.sideT=setTimeout(Notebook.side,300);},
+  count:function(){var o=Notebook.curObj();if(!o)return;var w=(o.data.text||"").trim().split(/\s+/).filter(Boolean).length;var c=$(".nb-count",Notebook.body);if(c)c.textContent=w+(w===1?" word":" words");
+    var p=$('.lm-foot [data-a="pin"]',Notebook.body);if(p)p.textContent=o.data.pinned?"On the Fridge":"Pin to Fridge";},
+  action:function(a){var o=Notebook.curObj();if(!o)return;
+    if(a==="pin"){o.data.pinned=!o.data.pinned;click();Notebook.save();Notebook.count();}
+    else if(a==="trash"){Notebook.flush();Notebook.hold++;Objects.trash(o.id).then(function(){Notebook.cur=null;return Notebook.load(false);}).then(function(){Notebook.main();Notebook.hold--;},function(){Notebook.hold--;});}
+  },
+  save:function(soft){var o=Notebook.curObj();if(!o)return;clearTimeout(Notebook.saveT);Notebook.pending=o;Notebook.saveT=setTimeout(Notebook.flush,soft?400:0);},
+  flush:function(){clearTimeout(Notebook.saveT);var o=Notebook.pending;Notebook.pending=null;if(!o)return;Notebook.hold++;Objects.put(o).then(function(){Notebook.hold--;},function(){Notebook.hold--;});}
+};
+Objects.onChange(function(){if(wins.notebook&&Notebook.body&&!Notebook.hold&&!Notebook.pending){Objects.live("page").then(function(l){var had=Notebook.pages.map(function(x){return x.id;}).sort().join(),now=l.map(function(x){return x.id;}).sort().join();if(had!==now)Notebook.load(false).then(function(){Notebook.main();});});}});
+addEventListener("pagehide",function(){Notebook.flush();});
 
 /* ---------- layout persistence ---------- */
 var saveTimer=null;
