@@ -16,8 +16,7 @@
 html,body{height:100%}
 body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden;
  background-color:var(--desk1);
- background-image:repeating-conic-gradient(var(--desk2) 0 25%,var(--desk1) 0 50%);background-size:4px 4px;
- image-rendering:pixelated}
+ background-image:repeating-conic-gradient(var(--desk2) 0 25%,var(--desk1) 0 50%);background-size:2px 2px;}
 .menubar{position:fixed;top:0;left:0;right:0;height:30px;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:22px;padding:0 14px;font-size:17px;z-index:1000;user-select:none}
 .menubar .brand{display:flex;align-items:center;gap:8px;font-weight:700}
 .menubar .right{margin-left:auto;display:flex;align-items:center;gap:16px}
@@ -66,23 +65,23 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 </head>
 <body>
 <div class="menubar">
- <span class="brand"><svg data-pix="logo" data-scale="1"></svg>Somewherica</span>
+ <span class="brand"><svg data-pix="logo" data-size="24"></svg>Somewherica</span>
  <span class="m hide-sm">File</span><span class="m hide-sm">Edit</span><span class="m hide-sm">View</span><span class="m">Online</span><span class="m hide-sm">Help</span>
- <span class="right"><svg data-pix="wifi" data-scale="1" aria-label="Connected"></svg><span id="clock">Thu Dec 3 2026</span></span>
+ <span class="right"><svg data-pix="wifi" data-size="20" aria-label="Connected"></svg><span id="clock">Thu Dec 3 2026</span></span>
 </div>
 
 <div class="desk-icons" aria-hidden="true">
- <div class="dicon"><svg data-pix="disk" data-scale="3"></svg><span>System</span></div>
- <div class="dicon"><svg data-pix="mail" data-scale="3"></svg><span>Mailbox</span></div>
- <div class="dicon"><svg data-pix="globe" data-scale="3"></svg><span>Network</span></div>
- <div class="dicon"><svg data-pix="trash" data-scale="3"></svg><span>Trash</span></div>
+ <div class="dicon"><svg data-pix="disk" data-size="52"></svg><span>System</span></div>
+ <div class="dicon"><svg data-pix="mail" data-size="52"></svg><span>Mailbox</span></div>
+ <div class="dicon"><svg data-pix="globe" data-size="52"></svg><span>Network</span></div>
+ <div class="dicon"><svg data-pix="trash" data-size="52"></svg><span>Trash</span></div>
 </div>
 
 <div class="stack">
 <section class="win" id="main" style="left:calc(50% - 300px);top:96px">
  <div class="title"><i title="Close"></i><b>Somewherica Online</b></div>
  <div class="content">
-  <svg data-pix="logo" data-scale="7" role="img" aria-label="Somewherica Online logo"></svg>
+  <svg data-pix="logo" data-size="116" role="img" aria-label="Somewherica Online logo"></svg>
   <h1>Somewherica Online</h1>
   <p class="tag">Welcome. You've found it.</p>
   <div class="field"><small>FOUNDED</small><strong>December 3, 2026</strong></div>
@@ -106,23 +105,21 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 </div>
 
 <script>
-var MAPS={
- logo:["................","....########....","..##........##..",".#...######...#.","#...#......#...#","...#..####..#...","..#..#....#..#..",".....#.##.#.....","......#..#......",".......##.......",".......##.......","................"],
- wifi:["..........","..######..",".#......#.","#..####..#","..#....#..","....##....","....##....",".........."],
- disk:["################","#..##########..#","#..##########..#","#..##......##..#","#..##########..#","#..............#","#..............#","#..##########..#","#..#........#..#","#..#........#..#","#..#........#..#","################"],
- mail:["################","##............##","#.#..........#.#","#..#........#..#","#...#......#...#","#....#....#....#","#.....####.....#","#..............#","#..............#","################"],
- globe:["....######....","..##..##..##..",".#...#..#...#.","#...#....#...#","##############","#...#....#...#","#...#....#...#","##############","#...#....#...#",".#...#..#...#.","..##..##..##..","....######...."],
- trash:["....######....","##############","#............#",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..#.##.#..#.",".#..........#.","..##########.."]
+var ICONS={
+ logo:'<circle cx="24" cy="24" r="22" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M11 21a19 19 0 0 1 26 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M16 26.5a12 12 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M20.5 31.5a5.5 5.5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="37" r="3" fill="currentColor"/>',
+ wifi:'<path d="M5 19a27 27 0 0 1 38 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M12 26.5a17 17 0 0 1 24 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M18.5 33.5a8 8 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="40" r="3.5" fill="currentColor"/>',
+ disk:'<path d="M7 5h29l7 7v29a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><rect x="13" y="5" width="20" height="13" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="26" y="8" width="4" height="7" fill="currentColor"/><rect x="11" y="26" width="26" height="17" rx="1" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 31h18M15 36h18" stroke="currentColor" stroke-width="2"/>',
+ mail:'<rect x="4" y="10" width="40" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M5 12l19 15 19-15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M5 37l14-12M43 37L29 25" fill="none" stroke="currentColor" stroke-width="2"/>',
+ globe:'<circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="8" ry="19" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M5 24h38M8 14h32M8 34h32" fill="none" stroke="currentColor" stroke-width="2"/>',
+ trash:'<path d="M6 11h36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M18 11V7h12v4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 11l2.5 30a2 2 0 0 0 2 2h19a2 2 0 0 0 2-2L38 11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 17v20M24 17v20M29 17v20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
 };
 document.querySelectorAll("svg[data-pix]").forEach(function(s){
- var m=MAPS[s.getAttribute("data-pix")],k=+s.getAttribute("data-scale")||1,h=m.length,w=m[0].length,ns="http://www.w3.org/2000/svg";
- var px=s.closest(".menubar")?2:k;
- s.setAttribute("viewBox","0 0 "+w+" "+h);s.setAttribute("width",w*px);s.setAttribute("height",h*px);s.setAttribute("shape-rendering","crispEdges");
- var col=s.closest(".dicon")?"#fff":"#000";
- if(s.getAttribute("data-pix")==="logo"&&!s.closest(".menubar")){s.style.display="block";s.style.margin="0 auto";}
- for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(m[y][x]==="#"){var r=document.createElementNS(ns,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",1);r.setAttribute("height",1);r.setAttribute("fill",col);s.appendChild(r);}
+ var k=s.getAttribute("data-pix"),sz=+s.getAttribute("data-size")||48;
+ s.setAttribute("viewBox","0 0 48 48");s.setAttribute("width",sz);s.setAttribute("height",sz);
+ s.innerHTML=ICONS[k];
+ if(k==="logo"&&!s.closest(".menubar")){s.style.display="block";s.style.margin="0 auto";}
 });
-(function(){var m=MAPS.logo,c=document.createElement("canvas");c.width=32;c.height=32;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,32,32);g.fillStyle="#000";for(var y=0;y<m.length;y++)for(var x=0;x<16;x++)if(m[y][x]==="#")g.fillRect(x*2,(y+2)*2,2,2);document.getElementById("favicon").href=c.toDataURL();})();
+document.getElementById("favicon").href="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="#000">'+ICONS.logo+'</svg>');
 function tick(){var d=new Date(),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],mon=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
  var h=d.getHours(),ap=h<12?"AM":"PM";h=h%12||12;var mi=("0"+d.getMinutes()).slice(-2);
  document.getElementById("clock").textContent=days[d.getDay()]+" "+mon[d.getMonth()]+" "+d.getDate()+" "+d.getFullYear()+"  "+h+":"+mi+" "+ap;}
