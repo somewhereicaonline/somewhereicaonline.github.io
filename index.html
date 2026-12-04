@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somewherica Online</title>
+<meta name="description" content="Somewherica Online. Founded December 3, 2026.">
+<meta property="og:title" content="Somewherica Online">
+<meta property="og:description" content="Founded December 3, 2026.">
+<meta property="og:url" content="https://somewhericaonline.com/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231d3a8a'/%3E%3Cpath d='M14 38c8-14 28-14 36 0' stroke='%23ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='24' r='6' fill='%23ffd23f'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#1d3a8a;--sky:#3f7be0;--gold:#ffd23f;--cream:#fff8e6;--ink:#14213d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Trebuchet MS","Avenir Next","Segoe UI",Verdana,sans-serif;color:var(--ink);background:linear-gradient(180deg,#0f2463 0%,#2e5fc9 55%,#7fb1ff 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff6,transparent),radial-gradient(2px 2px at 70% 22%,#fff8,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff6,transparent),radial-gradient(1.5px 1.5px at 50% 40%,#fff5,transparent)}
+.window{position:relative;width:min(760px,100%);background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:10px 10px 0 rgba(20,33,61,.55);overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;background:var(--blue);color:#fff;padding:10px 16px;font-weight:700;letter-spacing:.04em;font-size:15px}
+.dots span{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:8px;border:2px solid var(--ink)}
+.dots span:nth-child(1){background:var(--gold)}.dots span:nth-child(2){background:#7fd36b}.dots span:nth-child(3){background:#ff6b5b}
+.body{padding:48px 40px 40px;text-align:center}
+.logo{width:140px;height:140px;margin:0 auto 18px;display:block}
+h1{font-size:clamp(36px,7vw,64px);line-height:1;color:var(--blue);letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--sky)}
+.tag{margin:16px auto 0;font-size:19px;color:#3a4a6b}
+.founded{display:inline-block;margin-top:30px;background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:12px 26px;font-weight:700;font-size:20px;box-shadow:4px 4px 0 var(--ink)}
+.founded small{display:block;font-size:12px;letter-spacing:.2em;font-weight:700;margin-bottom:2px}
+.status{margin-top:34px;font-size:15px;color:#3a4a6b}
+.status b{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2fb45a;margin-right:8px;box-shadow:0 0 0 0 rgba(47,180,90,.6);animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(47,180,90,.6)}80%,100%{box-shadow:0 0 0 12px rgba(47,180,90,0)}}
+footer{border-top:3px dashed #c9d3e6;padding:16px;font-size:13px;color:#56627d;text-align:center}
+@media (prefers-reduced-motion: reduce){.status b{animation:none}}
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<main class="window">
+<div class="bar"><span>somewhericaonline.com</span><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span></div>
+<div class="body">
+<svg class="logo" viewBox="0 0 140 140" role="img" aria-label="Somewherica Online logo">
+<circle cx="70" cy="70" r="64" fill="#1d3a8a" stroke="#14213d" stroke-width="5"/>
+<path d="M26 82c16-30 72-30 88 0" stroke="#ffd23f" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M40 96c10-16 50-16 60 0" stroke="#7fb1ff" stroke-width="7" fill="none" stroke-linecap="round"/>
+<circle cx="70" cy="50" r="13" fill="#ffd23f" stroke="#14213d" stroke-width="4"/>
+</svg>
+<h1>Somewherica <em>Online</em></h1>
+<p class="tag">You've found it.</p>
+<div class="founded"><small>FOUNDED</small>December 3, 2026</div>
+<p class="status"><b></b>Online since day one</p>
+</div>
+<footer>© 2026 Somewherica Online</footer>
+</main>
+</body>
+</html>
