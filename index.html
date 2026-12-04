@@ -38,6 +38,9 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
 .dicon svg{display:block;margin:0 auto 6px}
 .dicon span{background:var(--desk1);padding:1px 4px}
 .dicon:hover span{background:var(--ink)}
+#sysdisk{cursor:pointer}
+.dicon.sel span{background:var(--ink);outline:2px solid var(--paper)}
+.dicon.sel svg{filter:invert(1)}
 .win{position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:260px}
 .title{height:34px;border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:9px;padding:0 10px;cursor:grab;user-select:none;background:var(--paper)}
 .title .st{flex:1;min-width:12px;height:13px;background:repeating-linear-gradient(180deg,var(--ink) 0 1px,transparent 1px 3px)}
@@ -82,11 +85,11 @@ body{font-family:"Plex","Helvetica Neue",Arial,sans-serif;color:var(--ink);overf
  <span class="right"><svg data-pix="wifi" data-size="20" aria-label="Connected"></svg><span id="clock">Thu Dec 3 2026</span></span>
 </div>
 
-<div class="desk-icons" aria-hidden="true">
- <div class="dicon"><svg data-pix="disk" data-size="52"></svg><span>System</span></div>
- <div class="dicon"><svg data-pix="mail" data-size="52"></svg><span>Mailbox</span></div>
- <div class="dicon"><svg data-pix="globe" data-size="52"></svg><span>Network</span></div>
- <div class="dicon"><svg data-pix="trashpal" data-size="58"></svg><span>Trash Pal</span></div>
+<div class="desk-icons">
+ <div class="dicon" id="sysdisk" role="link" tabindex="0" aria-label="System: open My Computer" title="Double-click to open My Computer"><svg data-pix="disk" data-size="52"></svg><span>System</span></div>
+ <div class="dicon" aria-hidden="true"><svg data-pix="mail" data-size="52"></svg><span>Mailbox</span></div>
+ <div class="dicon" aria-hidden="true"><svg data-pix="globe" data-size="52"></svg><span>Network</span></div>
+ <div class="dicon" aria-hidden="true"><svg data-pix="trashpal" data-size="58"></svg><span>Trash Pal</span></div>
 </div>
 
 <div class="stack">
@@ -149,6 +152,12 @@ document.querySelectorAll(".win").forEach(function(w){
  t.addEventListener("pointerup",function(){drag=false;});
 });
 document.querySelector("#main .title i").addEventListener("click",function(){var w=document.getElementById("main");w.style.display="none";setTimeout(function(){w.style.display="block";front(w);},900);});
+(function(){var d=document.getElementById("sysdisk"),go=function(){location.href="/computer/";};
+ d.addEventListener("click",function(e){d.classList.add("sel");});
+ d.addEventListener("dblclick",go);
+ d.addEventListener("pointerup",function(e){if(e.pointerType==="touch")go();});
+ d.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+ document.addEventListener("pointerdown",function(e){if(!d.contains(e.target))d.classList.remove("sel");});})();
 </script>
 </body>
 </html>
